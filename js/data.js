@@ -69,7 +69,8 @@ const GAMES = [
     ],
     tech: ["Unity", "C#", "Procedural Generation", "Cinemachine"],
     repo: "https://github.com/RaunakProjectRepose/RoyalRun-ProceduralRunner",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/royalrun/1.jpg", "assets/screenshots/royalrun/2.jpg", "assets/screenshots/royalrun/3.jpg"],
+    shotsNote: "Rendered in Blender from the project's prefabs, materials, skybox and post-processing settings. The track is laid out by re-running the level generator's chunk and pickup rules; the King's run pose is set by hand."
   },
   {
     id: "sharpshooter",
@@ -112,7 +113,8 @@ const GAMES = [
     ],
     tech: ["Unity", "C#", "Timeline", "URP", "Particle Systems"],
     repo: "https://github.com/RaunakProjectRepose/GalaxyStrike-TimelineShooter",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/galaxystrike/1.jpg", "assets/screenshots/galaxystrike/2.jpg", "assets/screenshots/galaxystrike/3.jpg"],
+    shotsNote: "Rendered in Blender from the project's terrain data, painted trees, skybox and fog. Each camera sits on the player's recorded flight path from the Master Timeline; the ship is placed within its steering range."
   },
   {
     id: "starblaster",
@@ -202,7 +204,8 @@ const GAMES = [
     ],
     tech: ["Unreal Engine 5", "C++", "Enhanced Input", "UMG"],
     repo: "https://github.com/RaunakProjectRepose/Battle-Blaster",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/battle-blaster/1.jpg", "assets/screenshots/battle-blaster/2.jpg", "assets/screenshots/battle-blaster/3.jpg", "assets/screenshots/battle-blaster/4.jpg"],
+    shotsNote: "Rendered in Blender from the project's own levels, Blueprints, meshes and textures, read out of the Unreal .umap/.uasset files. The tank sits at the level's PlayerStart (moved by hand in the close-up) with tower turrets aimed at it as in play. The gameplay view uses the tank's own spring-arm camera."
   },
   {
     id: "obstacle-assault",
