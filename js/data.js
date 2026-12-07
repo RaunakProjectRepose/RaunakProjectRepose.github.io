@@ -90,7 +90,8 @@ const GAMES = [
     ],
     tech: ["Unity", "C#", "ScriptableObjects", "Starter Assets FPS", "Particle FX"],
     repo: "https://github.com/RaunakProjectRepose/SharpShooter-Prototype",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/sharpshooter/1.jpg", "assets/screenshots/sharpshooter/2.jpg", "assets/screenshots/sharpshooter/3.jpg"],
+    shotsNote: "Rendered in Blender from the project's own level, meshes, materials and lights. Robots and weapons placed from the project's prefabs."
   },
   {
     id: "galaxystrike",
