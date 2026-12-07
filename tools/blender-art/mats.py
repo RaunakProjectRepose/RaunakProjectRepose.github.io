@@ -11,7 +11,7 @@ def ao(nb, dist=0.06):
     a = nb.n('AmbientOcclusion', Distance=dist, _samples=8); return (a, 'AO')
 def obj_rand(nb): return (nb.n('ObjectInfo'), 'Random')
 
-def wood_mat(name, dark, light, grain_axis='X', scale=7.0, edge_r=0.006, worn=(0.62, 0.48, 0.33), extra=None):
+def wood_mat(name, dark, light, grain_axis='X', scale=7.0, edge_r=0.006, worn=(0.62, 0.48, 0.33), extra=None, grain_mix=0.6, distortion=7.0, bump=0.12):
     m, nb, out = new_mat(name)
     tc = nb.n('TexCoord')
     st = {'X': (0.12, 1.4, 1.4), 'Y': (1.4, 0.12, 1.4), 'Z': (1.4, 1.4, 0.12)}[grain_axis]
@@ -20,7 +20,7 @@ def wood_mat(name, dark, light, grain_axis='X', scale=7.0, edge_r=0.006, worn=(0
     rnd = obj_rand(nb); rv = nb.n('CombineXYZ'); nb.set(rv, 'X', nb.math('MULTIPLY', rnd, 37.0)); nb.set(rv, 'Y', nb.math('MULTIPLY', rnd, 11.0))
     nb.l(rv, 0, off, 1)
     dirn = {'X': 'Y', 'Y': 'X', 'Z': 'X'}[grain_axis]
-    wave = nb.n('TexWave', _wave_type='BANDS', _bands_direction=dirn, Scale=scale, Distortion=7.0, Detail=4, Detail__Scale=1.6, Detail__Roughness=0.6)
+    wave = nb.n('TexWave', _wave_type='BANDS', _bands_direction=dirn, Scale=scale, Distortion=distortion, Detail=4, Detail__Scale=1.6, Detail__Roughness=0.6)
     nb.l(off, 'Vector', wave, 'Vector')
     n1 = nb.noise(3.0, 6, 0.6, vec=(off, 'Vector'))
     n0 = nb.noise(0.9, 4, 0.5, vec=(off, 'Vector'))
@@ -28,7 +28,7 @@ def wood_mat(name, dark, light, grain_axis='X', scale=7.0, edge_r=0.006, worn=(0
     mid = tuple((a + b) / 2 for a, b in zip(dark, light))
     fine = nb.ramp(g, [(0.0, lin(tuple(x * 0.62 for x in mid))), (0.45, lin(mid)), (1.0, lin(tuple(min(1, x * 1.25) for x in mid)))])
     base = nb.mix(nb.maprange((n0, 'Fac'), 0.25, 0.75), lin(dark), lin(light))
-    base = nb.mix(0.6, base, fine, 'MULTIPLY') if False else nb.mix(0.6, base, fine)
+    base = nb.mix(grain_mix, base, fine)
     # per-object tint (each plank / stave slightly different)
     hsv = nb.n('HueSaturation', Hue=0.5, Saturation=1.0); nb.set(hsv, 'Color', base)
     nb.set(hsv, 'Value', nb.maprange(rnd, 0, 1, 0.82, 1.12)); nb.set(hsv, 'Hue', nb.maprange(rnd, 0, 1, 0.485, 0.515))
@@ -50,7 +50,7 @@ def wood_mat(name, dark, light, grain_axis='X', scale=7.0, edge_r=0.006, worn=(0
     if extra: col = extra(nb, col)
     rough = nb.maprange((n1, 'Fac'), 0.3, 0.7, 0.68, 0.86)
     rough = nb.mixf(scr, rough, 0.88); rough = nb.mixf(wear, rough, 0.45)
-    bmp = nb.bump(nb.math('ADD', (wave, 'Fac'), nb.math('MULTIPLY', scr, -0.6)), 0.12, 0.004)
+    bmp = nb.bump(nb.math('ADD', (wave, 'Fac'), nb.math('MULTIPLY', scr, -0.6)), bump, 0.004)
     principled(nb, out, Base__Color=col, Roughness=rough, Normal=bmp, Specular__IOR__Level=0.32)
     return m
 

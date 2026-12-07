@@ -9,8 +9,8 @@ Every scene is made from code: no downloaded models, textures or HDRIs.
 | `props.py` | Treasure Props | 1440 × 1800 |
 | `golem.py` | Stone Golem | 1440 × 1800 |
 | `desk.py` | Late-Night Dev Desk (its laptop screen uses `assets/screenshots/battle-blaster/2.jpg`) | 1440 × 1800 |
-| `obstacle.py` | Obstacle Assault key art | 1920 × 1080 |
-| `shooter.py` | Shooter Sam key art | 1920 × 1080 |
+| `obstacle.py` | Obstacle Assault key art: a sky course styled after typical builds of the course project, platforms moving like the project's MovingPlatform code | 1920 × 1080 |
+| `shooter.py` | Shooter Sam key art: a sci-fi station corridor styled after typical builds of the course project | 1920 × 1080 |
 
 Shared code:
 
