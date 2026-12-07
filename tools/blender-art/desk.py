@@ -7,7 +7,7 @@ W, H_, S = args()
 reset(); sc = setup(W, H_, S, bounces=10)
 R = random.Random(8)
 DZ = 0.75   # desk top height
-SCREEN_IMG = '/home/user/portfolio/assets/screenshots/battle-blaster/2.jpg'
+SCREEN_IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'screenshots', 'battle-blaster', '2.jpg')
 
 # ================================================================ desk with a coffee ring and a water mark
 RING = (0.09, -0.19)

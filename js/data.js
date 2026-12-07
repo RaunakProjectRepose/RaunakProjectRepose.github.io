@@ -49,7 +49,8 @@ const GAMES = [
     ],
     tech: ["Unity 6", "C#", "ScriptableObjects", "JSON Serialization", "Input System", "TextMesh Pro"],
     repo: "https://github.com/RaunakProjectRepose/Project-Wanderer",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/wanderer/world.jpg", "assets/screenshots/wanderer/chest-ui.jpg", "assets/screenshots/wanderer/seeds.jpg"],
+    shotsNote: "Renders made in Blender for this page, not in-game captures. The trees, rocks, iron veins and bushes stand exactly where the project's WorldGenerator places them (its code re-run with Unity's Random: seed 12345 in the first two images, three seeds side by side in the third), and the sun angle follows its DayNightController (07:00 in the first two, 10:00 in the third). The low-poly models, grass, camp and lighting are stylised. The inventory, chest and hotbar overlay is laid out from the UI prefabs and scripts (5-column slot grids, the \"7 / 20\" chest capacity, durability shown green, yellow or red); item names stand in for icons, which the project doesn't have yet."
   },
   {
     id: "royalrun",
@@ -230,7 +231,7 @@ const GAMES = [
   }
 ];
 
-/* Blender / 3D art. Put renders in assets/blender/ and set `image`. */
+/* Blender / 3D art. Put renders in assets/art/: `image` is the card, `full` the full-size render. */
 const ART = [
   { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg" },
   { title: "Treasure Props",    note: "Blender · Procedural materials & wear",   image: "assets/art/props-card.jpg",   full: "assets/art/props.jpg" },
