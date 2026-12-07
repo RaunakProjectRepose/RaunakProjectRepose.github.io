@@ -106,7 +106,7 @@ def cork_mat():
     principled(nb, out, Base__Color=col, Roughness=0.92, Normal=nb.bump((v, 'Distance'), 0.4, 0.002))
     return m
 
-WOOD_T = wood_mat('TableWood', (0.13, 0.075, 0.04), (0.3, 0.18, 0.095), 'X', 14.0, worn=(0.55, 0.42, 0.30))
+WOOD_T = wood_mat('TableWood', (0.17, 0.105, 0.05), (0.36, 0.25, 0.13), 'X', 14.0, worn=(0.55, 0.44, 0.32))
 WOOD_B = wood_mat('BarrelWood', (0.24, 0.13, 0.055), (0.46, 0.28, 0.12), 'Z', 18.0)
 WOOD_C = wood_mat('ChestWood', (0.19, 0.08, 0.035), (0.38, 0.17, 0.07), 'X', 16.0, worn=(0.70, 0.48, 0.30))
 GAP = simple_mat('Gap', lin((0.03, 0.02, 0.014)), 0.9)
@@ -189,6 +189,11 @@ lid_parts = [half_tube('Lid', CD / 2, CD / 2 - 0.03, CW, WOOD_C)]
 for sx in (-1, 1): lid_parts.append(half_tube('LidBand', CD / 2 + 0.006, CD / 2 - 0.004, 0.05, IRON)); lid_parts[-1].location.x = sx * 0.22
 lid_parts.append(half_tube('LidEnd', CD / 2 + 0.005, CD / 2 - 0.02, 0.014, IRON)); lid_parts[-1].location.x = -CW / 2 + 0.007
 lid_parts.append(half_tube('LidEnd', CD / 2 + 0.005, CD / 2 - 0.02, 0.014, IRON)); lid_parts[-1].location.x = CW / 2 - 0.007
+for sx in (-1, 1): lid_parts.append(half_tube('LidBandIn', CD / 2 - 0.029, CD / 2 - 0.036, 0.045, IRON)); lid_parts[-1].location.x = sx * 0.22
+SEAM = simple_mat('LidSeam', lin((0.03, 0.018, 0.01)), 0.9)
+for k in range(1, 5):
+    t = math.pi * k / 5; rr = CD / 2 - 0.0315
+    o = box('LidSeam', (CW - 0.03, 0.004, 0.006), (0, rr * math.cos(t), rr * math.sin(t)), SEAM, rot=(math.degrees(t), 0, 0)); lid_parts.append(o)
 for p in lid_parts:
     p.location.y -= CD / 2; p.parent = hinge
 hinge.rotation_euler = (math.radians(-104), 0, 0)
@@ -307,8 +312,8 @@ principled(nb, out, Base__Color=col, Roughness=0.95, Normal=nb.bump((n2, 'Fac'),
 wall = box('Wall', (6, 0.1, 4), (0, 1.25, 1.6), pm)
 
 light('AREA', (-1.7, -1.6, 2.3), 140, (1.0, 0.86, 0.72), target=(0.0, 0.0, 0.3), size=1.1, name='Key')
-rim = light('AREA', (1.4, 0.9, 1.6), 170, (0.62, 0.76, 1.0), target=(0.1, 0.1, 0.35), size=0.6, name='Rim'); rim.data.spread = math.radians(70)
-light('AREA', (1.8, -2.2, 0.8), 18, (0.75, 0.82, 1.0), target=(0.0, 0.0, 0.3), size=1.5, name='Fill')
+rim = light('AREA', (1.4, 0.9, 1.6), 150, (0.8, 0.86, 1.0), target=(0.1, 0.1, 0.35), size=0.6, name='Rim'); rim.data.spread = math.radians(42)
+light('AREA', (1.8, -2.2, 0.8), 18, (0.95, 0.9, 0.85), target=(0.0, 0.0, 0.3), size=1.5, name='Fill')
 wnt, wout = world_nodes(); nb = NB(wnt)
 bg = nb.n('Background', Color=lin((0.12, 0.14, 0.2)), Strength=0.08); nb.l(bg, 0, wout, 'Surface')
 
