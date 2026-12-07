@@ -232,7 +232,7 @@ const GAMES = [
 const ART = [
   { title: "Low-Poly Landscape", note: "Blender · Modelling & lighting", image: "" },
   { title: "Stylized Props",     note: "Blender · Modelling & materials", image: "" },
-  { title: "Character Study",    note: "Blender · Sculpt & retopology", image: "" },
+  { title: "Stone Golem",       note: "Blender · Character & shading",           image: "assets/art/golem-card.jpg",   full: "assets/art/golem.jpg" },
   { title: "Scene Render",       note: "Blender · Cycles / Eevee", image: "" }
 ];
 
