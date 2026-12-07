@@ -100,7 +100,7 @@
     <article class="card reveal" style="--accent:${g.accent}" data-engine="${g.engine}" data-dim="${g.dim}">
       <button class="card-open" data-open="${g.id}" aria-label="Open ${esc(g.title)} details"></button>
       <div class="card-media">
-        <img src="${esc(g.screenshots[0] || g.cover)}" alt="${esc(g.title)} cover art" loading="lazy">
+        <img src="${esc(g.thumb || g.screenshots[0] || g.cover)}" alt="${esc(g.title)} cover art" loading="lazy">
         <div class="card-engine"><span class="engine-tag engine-${g.engine}">${g.engine === "Unreal" ? "UNREAL 5 · C++" : "UNITY · C#"}</span></div>
       </div>
       <div class="card-body">
@@ -141,7 +141,7 @@
     const g = GAMES.find(x => x.id === id); if (!g) return;
     lastFocus = document.activeElement;
     body.innerHTML = `
-      <div class="modal-hero">${g.video ? embed(g.video) : `<img src="${esc(g.screenshots[0] || g.cover)}" alt="${esc(g.title)} cover art">`}</div>
+      <div class="modal-hero">${g.video ? embed(g.video) : `<img src="${esc(g.thumb || g.screenshots[0] || g.cover)}" alt="${esc(g.title)} cover art">`}</div>
       <div class="modal-content" style="--accent:${g.accent}">
         <div>
           <div class="badge-row" style="margin-bottom:12px">
@@ -165,6 +165,7 @@
         </div>
         <div>
           <h4>Screenshots</h4>
+          ${g.shotsNote && g.screenshots.length ? `<p class="shots-note">${esc(g.shotsNote)}</p>` : ""}
           ${g.screenshots.length ? `<div class="shots">${g.screenshots.map((s, i) => `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(g.title)} screenshot ${i + 1}" loading="lazy"></a>`).join("")}</div>`
             : `<p class="shots-empty">Gameplay captures coming soon.</p>`}
         </div>

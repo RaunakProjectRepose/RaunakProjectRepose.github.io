@@ -132,7 +132,10 @@ const GAMES = [
     ],
     tech: ["Unity", "C#", "ScriptableObjects", "URP 2D", "Input System"],
     repo: "https://github.com/RaunakProjectRepose/StarBlaster-ArcadeShooter",
-    play: "", video: "", screenshots: []
+    play: "", video: "",
+    screenshots: ["assets/screenshots/starblaster/1.jpg", "assets/screenshots/starblaster/2.jpg", "assets/screenshots/starblaster/3.jpg", "assets/screenshots/starblaster/vertical-1.jpg"],
+    thumb: "assets/covers/starblaster.svg",
+    shotsNote: "Composed from the project's own sprites, enemy prefabs and wave path data (portrait game view)."
   },
   {
     id: "tilevania",
@@ -153,7 +156,10 @@ const GAMES = [
     ],
     tech: ["Unity", "C#", "Tilemap", "Cinemachine", "Animator"],
     repo: "https://github.com/RaunakProjectRepose/TileVania-Extended",
-    play: "", video: "", screenshots: []
+    play: "", video: "",
+    screenshots: ["assets/screenshots/tilevania/1.jpg", "assets/screenshots/tilevania/2.jpg", "assets/screenshots/tilevania/3.jpg", "assets/screenshots/tilevania/4.jpg",
+                  "assets/screenshots/tilevania/map-level1.jpg", "assets/screenshots/tilevania/map-level2.jpg", "assets/screenshots/tilevania/map-level3.jpg"],
+    shotsNote: "Rendered directly from the project's scene and tilemap data. Last three images are full maps of Levels 1–3."
   },
   {
     id: "shooter-sam",

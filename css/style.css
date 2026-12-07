@@ -239,3 +239,4 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.02em; line-height: 1.1
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+.shots-note { color: var(--muted); font-size: .82rem; font-family: var(--mono); margin: -4px 0 12px; }
