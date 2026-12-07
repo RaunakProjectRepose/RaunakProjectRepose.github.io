@@ -225,7 +225,8 @@ const GAMES = [
     ],
     tech: ["Unreal Engine 5", "C++", "Level Design"],
     repo: "https://github.com/RaunakProjectRepose/Obstacle-Assault",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/obstacle-assault/keyart.jpg"],
+    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the repo holds the C++ source but no level. It is styled after how this course project usually looks (floating islands, glowing cube obstacles, spinning disks), and the cubes and disks move like the project's MovingPlatform code: a set velocity that reverses after MoveDistance, and a fixed RotationVelocity."
   }
 ];
 
@@ -234,7 +235,7 @@ const ART = [
   { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg" },
   { title: "Stylized Props",     note: "Blender · Modelling & materials", image: "" },
   { title: "Stone Golem",       note: "Blender · Character & shading",           image: "assets/art/golem-card.jpg",   full: "assets/art/golem.jpg" },
-  { title: "Scene Render",       note: "Blender · Cycles / Eevee", image: "" }
+  { title: "Late-Night Dev Desk", note: "Blender · Cycles lighting & set dressing", image: "assets/art/desk-card.jpg",  full: "assets/art/desk.jpg" }
 ];
 
 const SKILLS = [
