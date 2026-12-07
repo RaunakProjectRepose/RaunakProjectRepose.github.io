@@ -231,7 +231,7 @@ const GAMES = [
 
 /* Blender / 3D art. Put renders in assets/blender/ and set `image`. */
 const ART = [
-  { title: "Low-Poly Landscape", note: "Blender · Modelling & lighting", image: "" },
+  { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg" },
   { title: "Stylized Props",     note: "Blender · Modelling & materials", image: "" },
   { title: "Stone Golem",       note: "Blender · Character & shading",           image: "assets/art/golem-card.jpg",   full: "assets/art/golem.jpg" },
   { title: "Scene Render",       note: "Blender · Cycles / Eevee", image: "" }
