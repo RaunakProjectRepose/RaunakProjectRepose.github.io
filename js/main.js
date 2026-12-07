@@ -209,7 +209,7 @@
   };
   $("#artGrid").innerHTML = ART.map((a, i) => `
     <figure class="art reveal">
-      ${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy">` : artSVG(i) + `<span class="placeholder-note">render coming soon</span>`}
+      ${a.image ? `<a href="${esc(a.full || a.image)}" target="_blank" rel="noopener" aria-label="Open ${esc(a.title)} full size"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy"></a>` : artSVG(i) + `<span class="placeholder-note">render coming soon</span>`}
       <figcaption><b>${esc(a.title)}</b><span>${esc(a.note)}</span></figcaption>
     </figure>`).join("");
 

@@ -136,9 +136,9 @@ const GAMES = [
     tech: ["Unity", "C#", "ScriptableObjects", "URP 2D", "Input System"],
     repo: "https://github.com/RaunakProjectRepose/StarBlaster-ArcadeShooter",
     play: "", video: "",
-    screenshots: ["assets/screenshots/starblaster/1.jpg", "assets/screenshots/starblaster/2.jpg", "assets/screenshots/starblaster/3.jpg", "assets/screenshots/starblaster/vertical-1.jpg"],
-    thumb: "assets/covers/starblaster.svg",
-    shotsNote: "Composed from the project's own sprites, enemy prefabs and wave path data (portrait game view)."
+    screenshots: ["assets/screenshots/starblaster/card.jpg", "assets/screenshots/starblaster/1.jpg", "assets/screenshots/starblaster/2.jpg", "assets/screenshots/starblaster/3.jpg", "assets/screenshots/starblaster/vertical-1.jpg"],
+    thumb: "assets/screenshots/starblaster/card.jpg",
+    shotsNote: "Composed from the project's own sprites, enemy prefabs and wave path data. The first image is a landscape cover made from the same sprites; the others show the portrait game view."
   },
   {
     id: "tilevania",
