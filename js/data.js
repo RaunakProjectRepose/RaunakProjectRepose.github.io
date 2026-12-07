@@ -183,7 +183,8 @@ const GAMES = [
     ],
     tech: ["Unreal Engine 5", "C++", "Behavior Trees", "Animation Blueprints", "UMG"],
     repo: "https://github.com/RaunakProjectRepose/Shooter-Sam",
-    play: "", video: "", screenshots: []
+    play: "", video: "", screenshots: ["assets/screenshots/shooter-sam/keyart.jpg"],
+    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the game's map and its marketplace character and rifle assets aren't in the repo. It is styled after how this course project usually looks (a sci-fi station, an armoured player firing a hitscan rifle at AI enemies), using original procedural models."
   },
   {
     id: "battle-blaster",
