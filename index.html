@@ -4,27 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Raunak — Gameplay Programmer (Unity C# · Unreal Engine 5 C++)</title>
-  <meta name="description" content="Gameplay programmer portfolio (Unity C# · Unreal Engine 5 C++). B.Tech CSE 2027, available full-time from June 2027, based in Gurugram, India and open to relocation. One original Unity game and eight course projects, all with source.">
+  <meta name="description" content="Raunak, gameplay programmer (Unity C#, Unreal Engine 5 C++). Original Unity 6 game Project Wanderer + 8 course projects with source. Available from June 2027.">
+  <link rel="canonical" href="https://raunakprojectrepose.github.io/">
+  <meta name="theme-color" content="#07080d">
+  <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Raunak — Gameplay Programmer">
   <meta property="og:url" content="https://raunakprojectrepose.github.io/">
   <meta property="og:title" content="Raunak — Gameplay Programmer (Unity C# · Unreal Engine 5 C++)">
   <meta property="og:description" content="Junior gameplay programmer · B.Tech CSE 2027 · available full-time from June 2027 · Gurugram, India, open to relocation. One original Unity 6 game and eight GameDev.tv course projects in Unity and UE5 C++, all with source.">
-  <meta property="og:image" content="https://raunakprojectrepose.github.io/assets/screenshots/wanderer/world.jpg">
-  <meta property="og:image:width" content="1920">
-  <meta property="og:image:height" content="1080">
+  <meta property="og:image" content="https://raunakprojectrepose.github.io/assets/og/wanderer-1200x630.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Project Wanderer's seeded world at sunrise: a Blender render placed from the game's world generator, not an in-game capture">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307080d'/><path d='M9 22V10h7a4 4 0 010 8h-3l5 4' stroke='%233df0ff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <meta name="twitter:image:alt" content="Project Wanderer's seeded world at sunrise: a Blender render placed from the game's world generator, not an in-game capture">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Structured data: only facts already on this page (no email or phone). Update with js/data.js. -->
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "ProfilePage", "url": "https://raunakprojectrepose.github.io/",
+   "mainEntity": {"@type": "Person", "name": "Raunak", "jobTitle": "Gameplay Programmer",
+     "description": "Gameplay programmer (Unity C# · Unreal Engine 5 C++). B.Tech CSE (Data Science), Amity University, graduating 2027; available full-time from June 2027.",
+     "homeLocation": {"@type": "Place", "name": "Gurugram, India"},
+     "affiliation": {"@type": "CollegeOrUniversity", "name": "Amity University Uttar Pradesh"},
+     "knowsAbout": ["Unity", "C#", "Unreal Engine 5", "C++", "Blender"],
+     "award": ["1st Place, Construct-a-thon (2024, 2025, 2026)", "2nd Place, Script to Console (2025)"],
+     "sameAs": ["https://github.com/RaunakProjectRepose", "https://www.linkedin.com/in/raunak-80b45734a"]}}
+  </script>
 </head>
 <body>
   <a class="skip" href="#featured">Skip to projects</a>
 
   <header class="nav" id="nav">
-    <a class="brand" href="#top"><span class="brand-mark">R</span><span data-bind="name">Raunak</span></a>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">R</span><span data-bind="name">Raunak</span></a>
     <nav class="nav-links" id="navLinks">
       <a href="#featured">Games</a>
       <a href="#art">3D Art</a>
@@ -35,7 +54,7 @@
       <a href="#contact" class="nav-cta">Contact</a>
     </nav>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
-    <div class="xp" aria-hidden="true">
+    <div class="xp" aria-hidden="true" data-nosnippet>
       <div class="xp-fill"></div>
       <div class="xp-runner"><svg viewBox="0 0 14 15" shape-rendering="crispEdges">
         <rect x="4" y="0" width="6" height="2" fill="#ff3d8b"/><rect x="10" y="1" width="2" height="1" fill="#ff3d8b"/>
@@ -56,29 +75,30 @@
     <section class="hero">
       <canvas id="starfield" aria-hidden="true"></canvas>
       <div class="hero-inner">
-        <p class="eyebrow" id="availBadge"><span class="pulse"></span><span id="availText">Open to opportunities</span></p>
+        <p class="eyebrow" id="availBadge"><span class="pulse"></span><span id="availText">Open to gameplay programmer roles · from June 2027</span></p>
         <h1 class="hero-title">
           <span class="hero-hi">Hi, I'm <span data-bind="name">Raunak</span>.</span>
-          <span class="hero-role">I build <span class="grad" id="typer">games</span><span class="caret">_</span></span>
+          <span class="hero-role">I build <span class="grad" id="typer">games</span><span class="caret" aria-hidden="true">_</span></span>
         </h1>
-        <p class="hero-sub" data-bind="tagline"></p>
-        <p class="hero-meta" id="heroMeta"></p>
+        <!-- the text below is a no-JS fallback; js/main.js rewrites it from js/data.js -->
+        <p class="hero-sub" data-bind="tagline">Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.</p>
+        <p class="hero-meta" id="heroMeta">B.Tech CSE (Data Science), Amity University · graduating 2027 · Gurugram, India · open to Delhi NCR or relocation · Full-time from June 2027</p>
         <div class="hero-actions">
-          <a href="#featured" class="btn btn-primary">See my projects ↓</a>
-          <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" class="btn btn-ghost" data-cv="Unity" target="_blank" rel="noopener">Unity CV (PDF) ↗</a>
-          <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf" class="btn btn-ghost" data-cv="Unreal" target="_blank" rel="noopener">Unreal C++ CV (PDF) ↗</a>
+          <a href="#featured" class="btn btn-primary"><span>See my projects <span aria-hidden="true">↓</span></span></a>
+          <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" class="btn btn-ghost" data-cv="Unity" target="_blank" rel="noopener"><span>Unity CV (PDF) <span aria-hidden="true">↗</span></span></a>
+          <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf" class="btn btn-ghost" data-cv="Unreal" target="_blank" rel="noopener"><span>Unreal C++ CV (PDF) <span aria-hidden="true">↗</span></span></a>
         </div>
         <p class="hero-links">
-          <a href="#" id="heroLinkedin" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a href="#" id="heroGithub" target="_blank" rel="noopener">GitHub ↗</a>
-          <a href="#unity">Unity projects ↓</a>
-          <a href="#unreal">Unreal C++ projects ↓</a>
+          <a href="https://www.linkedin.com/in/raunak-80b45734a" id="heroLinkedin" target="_blank" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/RaunakProjectRepose" id="heroGithub" target="_blank" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="#unity">Unity projects <span aria-hidden="true">↓</span></a>
+          <a href="#unreal">Unreal C++ projects <span aria-hidden="true">↓</span></a>
         </p>
         <dl class="stats">
-          <div><dt id="statGames" data-count="9">9</dt><dd id="statGamesLabel">Game projects · 1 original</dd></div>
-          <div><dt data-count="3" data-suffix="×">3×</dt><dd>1st place, Construct-a-thon</dd></div>
-          <div><dt>2027</dt><dd>B.Tech CSE, graduating</dd></div>
-          <div><dt>C# · C++</dt><dd>Languages</dd></div>
+          <div><dt id="statGamesLabel">Game projects · 1 original</dt><dd id="statGames" data-count="9">9</dd></div>
+          <div><dt>1st place, Construct-a-thon</dt><dd data-count="3" data-suffix="×">3×</dd></div>
+          <div><dt>B.Tech CSE, graduating</dt><dd>2027</dd></div>
+          <div><dt>Languages</dt><dd>C# · C++</dd></div>
         </dl>
       </div>
       <a href="#featured" class="scroll-hint" aria-label="Scroll down"><span></span></a>
@@ -86,23 +106,34 @@
 
     <!-- FEATURED -->
     <section class="section" id="featured">
-      <p class="kicker">// original work</p>
+      <p class="kicker" id="featuredKicker">// original work</p>
       <div class="featured" id="featuredCard"></div>
+      <noscript>
+        <div class="noscript">
+          <p>This page draws its project cards with JavaScript. Without it, here are the essentials:</p>
+          <ul>
+            <li>CVs: <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf">Unity (C#) CV (PDF)</a> · <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf">Unreal Engine 5 (C++) CV (PDF)</a></li>
+            <li>Profiles: <a href="https://github.com/RaunakProjectRepose" rel="me">GitHub (source for every project)</a> · <a href="https://www.linkedin.com/in/raunak-80b45734a" rel="me">LinkedIn</a></li>
+            <li>Original project: <a href="https://github.com/RaunakProjectRepose/Project-Wanderer">Project Wanderer</a> (Unity 6, C#)</li>
+            <li>GameDev.tv course projects: <a href="https://github.com/RaunakProjectRepose/SharpShooter-Prototype">SharpShooter</a>, <a href="https://github.com/RaunakProjectRepose/Battle-Blaster">Battle Blaster</a> (UE5 C++), <a href="https://github.com/RaunakProjectRepose/StarBlaster-ArcadeShooter">Star Blaster</a>, <a href="https://github.com/RaunakProjectRepose/RoyalRun-ProceduralRunner">Royal Run</a>, <a href="https://github.com/RaunakProjectRepose/Shooter-Sam">Shooter Sam</a> (UE5 C++), <a href="https://github.com/RaunakProjectRepose/GalaxyStrike-TimelineShooter">Galaxy Strike</a>, <a href="https://github.com/RaunakProjectRepose/TileVania-Extended">TileVania Extended</a>, <a href="https://github.com/RaunakProjectRepose/Obstacle-Assault">Obstacle Assault</a> (UE5 C++)</li>
+          </ul>
+        </div>
+      </noscript>
     </section>
 
     <!-- GAMES -->
     <section class="section" id="games">
       <div class="section-head" data-word="PLAY">
         <p class="kicker">// projects</p>
-        <h2>Course projects</h2>
-        <p class="lead">Eight games I built while following GameDev.tv's Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Source for every project is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren't included.</p>
+        <h2 id="gamesTitle">Course projects</h2>
+        <p class="lead"><span id="gamesCount">Eight</span> games I built while following GameDev.tv's Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Source for every project is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren't included.</p>
       </div>
-      <div class="filters" role="toolbar" aria-label="Filter games">
-        <button class="chip is-active" data-filter="all">All</button>
-        <button class="chip" data-filter="Unity">Unity · C#</button>
-        <button class="chip" data-filter="Unreal">Unreal · C++</button>
-        <button class="chip" data-filter="2D">2D</button>
-        <button class="chip" data-filter="3D">3D</button>
+      <div class="filters" role="group" aria-label="Filter games">
+        <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="Unity" aria-pressed="false">Unity · C#</button>
+        <button class="chip" data-filter="Unreal" aria-pressed="false">Unreal · C++</button>
+        <button class="chip" data-filter="2D" aria-pressed="false">2D</button>
+        <button class="chip" data-filter="3D" aria-pressed="false">3D</button>
       </div>
       <div class="grid" id="gameGrid"></div>
     </section>
@@ -116,8 +147,8 @@
               <p class="kicker">// blender</p>
               <h2>3D Art</h2>
               <p class="lead">Modelling, materials and lighting in Blender. Every scene here is built in code and rendered in Cycles.</p>
-              <p class="art-hint" aria-hidden="true">keep scrolling <span>→</span></p>
-              <a class="art-skip" href="#achievements">Skip the 3D art ↓</a>
+              <p class="art-hint" aria-hidden="true" data-nosnippet>keep scrolling <span>→</span></p>
+              <a class="art-skip" href="#achievements">Skip the 3D art <span aria-hidden="true">↓</span></a>
             </div>
           </div>
         </div>
@@ -183,7 +214,7 @@
       <div class="contact">
         <p class="kicker press">▶ PRESS START</p>
         <h2>Get in touch</h2>
-        <p class="lead">Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June 2027. Also up for game jams and collaborations.</p>
+        <p class="lead" data-bind="contactLead">Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June 2027. Also up for game jams and collaborations.</p>
         <p class="contact-meta" id="contactMeta"></p>
         <div class="contact-links" id="contactLinks"></div>
         <p class="contact-note" id="contactNote"></p>
@@ -192,7 +223,7 @@
   </main>
 
   <footer class="footer">
-    <p>© <span id="year"></span> <span data-bind="name">Raunak</span> · Built by hand, hosted on GitHub Pages.</p>
+    <p>© <span id="year">2026</span> <span data-bind="name">Raunak</span> · Built by hand, hosted on GitHub Pages.</p>
   </footer>
 
   <!-- MODAL -->

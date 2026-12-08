@@ -3,17 +3,23 @@
    No build step: save, commit, push, and GitHub Pages updates.
    ===================================================================== */
 
+/* Text in {braces} is filled in from the data: {games} = number of GAMES, {courseGames} = number of GAMES with a `course`.
+   index.html keeps a plain-text copy of a few of these lines (tagline, hero line, contact lead) for visitors without JavaScript,
+   and its <head> has the title, description and share-card text: the README lists what to update by hand. */
 const PROFILE = {
   name: "Raunak",                       // ← your display name
-  handle: "RaunakProjectRepose",
+  handle: "RaunakProjectRepose",        // (not shown on the page)
   role: "Gameplay Programmer (Unity C# · Unreal Engine 5 C++)",   // used in the browser tab title
   tagline: "Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.",
+  typer: ["games", "worlds", "game systems", "enemy AI", "in Unity", "in Unreal", "in Blender"],   // "I build …" in the hero; keep each short (two lines at most on a phone)
+  badge: "Open to gameplay programmer roles",   // hero badge, followed by "· <month year>" from `availability`
   location: "Gurugram, India · On-site in Delhi NCR or relocating (India & abroad)",
   locationShort: "Gurugram, India · open to Delhi NCR or relocation",   // hero logistics line
   education: "B.Tech CSE (Data Science), Amity University · graduating 2027",
   seeking: "Full-time",                  // shown in the hero logistics line, before the availability date
-  available: true,                       // shows the "Open to opportunities" badge
-  availability: "Available from June 2027", // shown in the hero badge and the contact section
+  available: true,                       // false hides the hero badge
+  availability: "Available from June 2027", // shown in the hero badge and the contact section (keep the "Available from …" wording)
+  contactLead: "Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June 2027. Also up for game jams and collaborations.",
   email: "",                             // e.g. "you@example.com" (leave empty to hide)
   contactNote: "Email and phone are at the top of either CV.",   // shown in Contact and Résumé while email stays off the page
   links: {
@@ -26,26 +32,39 @@ const PROFILE = {
   /* Résumés: one card per "build" in the Résumé section. `short` labels the CV buttons in the hero, contact and project modals. */
   resume: [
     { engine: "Unity", label: "Unity (C#) CV", short: "Unity CV", bestFor: "Best for Unity / C# roles", role: "Gameplay Programmer · Unity (C#)",
-      lead: "Opens with Project Wanderer, my original Unity 6 survival-crafting game, then nine GameDev.tv course projects: five Unity and four Unreal Engine 5 C++ (eight of them are on this site).",
+      lead: "Opens with Project Wanderer, my original Unity 6 survival-crafting game, then nine GameDev.tv course projects: five Unity and four Unreal Engine 5 C++ ({courseGames} of them are on this site).",
       file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" },
     { engine: "Unreal", label: "Unreal Engine 5 (C++) CV", short: "Unreal C++ CV", bestFor: "Best for Unreal Engine / C++ roles", role: "Gameplay Programmer · Unreal Engine 5 (C++)",
       lead: "Opens with the Unreal Engine 5 C++ course projects, Battle Blaster and Shooter Sam (a pawn class hierarchy, GameMode and GameInstance flow, Behavior Tree AI), then Project Wanderer.",
       file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf" }
   ],
   about: [
-    "I'm a gameplay programmer working in Unity (C#) and Unreal Engine 5 (C++). This site shows nine of my game projects: Project Wanderer, my own Unity 6 survival-crafting game, and eight of the nine projects I built in GameDev.tv's Unity and Unreal Engine 5 C++ courses, from 2D platformers and arcade shooters to a first-person arena shooter, a procedural endless runner and a third-person shooter with Behavior Tree AI.",
+    "I'm a gameplay programmer working in Unity (C#) and Unreal Engine 5 (C++). This site shows {games} of my game projects: Project Wanderer, my own Unity 6 survival-crafting game, and {courseGames} of the nine projects I built in GameDev.tv's Unity and Unreal Engine 5 C++ courses, from 2D platformers and arcade shooters to a first-person arena shooter, a procedural endless runner and a third-person shooter with Behavior Tree AI.",
     "Wanderer is where I've gone deepest: a seeded world generator, ScriptableObject items, tools and recipes, and a JSON save system that rebuilds items by name, written up day by day in an 18-day dev log. In the Unreal course I wrote a C++ pawn hierarchy with a shared health component, and enemy AI with custom C++ Behavior Tree nodes. I also model and texture my own assets in Blender, so I can take an idea from blockout to playable.",
     "I study Computer Science & Engineering (Data Science) at Amity University Uttar Pradesh, graduating in 2027, and I have won 1st place at Construct-a-thon, the university's game development competition, three years running. I'm looking for a full-time junior gameplay programmer role from June 2027."
   ]
 };
 
-/* Engine/genre tags drive the filter buttons. Order = order of the cards in the grid (the featured game sits above it).
-   Optional fields:
-   - course:    the GameDev.tv course a project was built in (shows a "Course project" badge; matches COURSES below)
-   - version:   exact engine version, from ProjectSettings/ProjectVersion.txt or the .uproject EngineAssociation
-   - mediaKind: short label on the card image saying how the images were made
+/* Games. Order = order of the cards in the grid; the first game with `featured: true` sits above it instead.
+   Copy an existing entry to add a project. The README has the full field table.
+   Required: id (also the share link …/#game/<id>, so don't rename it once shared), title, engine ("Unity" | "Unreal").
+   Expected: dim ("2D" | "3D"), genre, blurb, repo (leave repo "" if the source isn't public: its Source links are hidden).
+             engine and dim drive the filter buttons.
+   Lists (leave out or [] if empty): features, tech, code, deepDive, screenshots.
+   Optional:
+   - featured / original: true for the big card on top / for your own (non-course) projects
+   - course:    the exact COURSES title it was built in; the badge and the course's "Built:" line come from it
+   - version:   exact engine version, from ProjectSettings/ProjectVersion.txt or the .uproject EngineAssociation;
+                the card's engine tag ("UNITY 6 · C#", "UE 5.6 · C++") is built from it
+   - accent:    card colour; cover: drawn SVG shown when there are no images
+   - scope, deepDive [{ title, file, text }], devlog { href, days, arc }: extra depth in the modal
+   - mediaKind: how the images were made, shown on the card image and in every image's alt text
+   - screenshots: image paths; an entry made a different way can be { src, kind: "In-game capture" }
+   - thumb:     a different image for the card (defaults to the first screenshot); shotsNote: caption above the images
    - code:      [label, path in the repo] key files, linked at github.com/<repo>/blob/main/<path>
-   - codeNote:  one line about what in the repo is mine and what isn't */
+   - codeNote:  one line about what in the repo is mine and what isn't
+   - play / playKind ("web" | "download"), video (YouTube link or an .mp4/.webm path)
+   - year:      not shown on the page */
 const GAMES = [
   {
     id: "project-wanderer",
@@ -310,7 +329,8 @@ const GAMES = [
   }
 ];
 
-/* Blender / 3D art. Put renders in assets/art/: `image` is the card, `full` the full-size render. */
+/* Blender / 3D art. Put renders in assets/art/: `image` is the card (<name>-card.jpg; tools/make-thumbs.py makes the
+   smaller .webp copy the page shows), `full` the full-size render. The gallery adapts to any number of pieces. */
 const ART = [
   { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg" },
   { title: "Treasure Props",    note: "Blender · Procedural materials & wear",   image: "assets/art/props-card.jpg",   full: "assets/art/props.jpg" },
@@ -340,10 +360,12 @@ const SKILLS = [
   { group: "Tools", items: ["Git & GitHub", "Visual Studio"] }
 ];
 
+/* Courses. "Built:" lists every game whose `course` is this title (linked to its details), then `alsoBuilt`.
+   The part of `org` before "·" names the provider on course badges ("GameDev.tv course"). */
 const COURSES = [
-  { title: "Complete C# Unity 2D Game Development (Unity 6)", org: "GameDev.tv · Udemy", status: "Completed", projects: "TileVania, Star Blaster" },
-  { title: "Complete C# Unity 3D Game Development (Unity 6)", org: "GameDev.tv · Udemy", status: "Completed", projects: "Galaxy Strike, SharpShooter, Royal Run" },
-  { title: "Unreal Engine 5 C++ Game Development (UE 5.6)", org: "GameDev.tv · Udemy", status: "Completed", projects: "Obstacle Assault, Battle Blaster, Shooter Sam, Dungeon Escape (on the CV, not shown here)" },
-  { title: "Complete Blender Creator: 3D Modelling (Blender 4.3)", org: "GameDev.tv · Udemy", status: "Completed", projects: "3D art & assets" },
-  { title: "The AI Engineer Course 2026", org: "365 Careers · Udemy", status: "In progress", projects: "" }
+  { title: "Complete C# Unity 2D Game Development (Unity 6)", org: "GameDev.tv · Udemy", status: "Completed", alsoBuilt: "" },
+  { title: "Complete C# Unity 3D Game Development (Unity 6)", org: "GameDev.tv · Udemy", status: "Completed", alsoBuilt: "" },
+  { title: "Unreal Engine 5 C++ Game Development (UE 5.6)", org: "GameDev.tv · Udemy", status: "Completed", alsoBuilt: "Dungeon Escape (on the CV, not shown here)" },
+  { title: "Complete Blender Creator: 3D Modelling (Blender 4.3)", org: "GameDev.tv · Udemy", status: "Completed", alsoBuilt: "3D art & assets" },
+  { title: "The AI Engineer Course 2026", org: "365 Careers · Udemy", status: "In progress", alsoBuilt: "" }
 ];

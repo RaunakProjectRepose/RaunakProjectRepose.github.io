@@ -1,0 +1,5 @@
+# Crawl everything except the build helpers (Blender scripts, the thumbnail script, capture notes).
+User-agent: *
+Disallow: /tools/
+
+Sitemap: https://raunakprojectrepose.github.io/sitemap.xml
