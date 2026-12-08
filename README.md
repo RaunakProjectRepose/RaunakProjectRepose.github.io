@@ -8,11 +8,17 @@ Everything lives in **`js/data.js`**:
 | What | Where |
 |---|---|
 | Name, tagline, email, LinkedIn, itch.io, résumé | `PROFILE` |
-| Games (text, tech, links, screenshots, video, play link) | `GAMES` |
+| Games (text, tech, links, screenshots, video, play link, course, key files) | `GAMES` |
 | Blender renders | `ART` |
+| Achievements | `ACHIEVEMENTS` |
 | Skills / courses | `SKILLS`, `COURSES` |
 
-Empty fields (`""`) are simply hidden on the site.
+Empty fields (`""`) are simply hidden on the site. The comment above `GAMES` lists the optional per-game fields
+(`course`, `version`, `mediaKind`, `code`, `codeNote`). Key-file paths in `code` are linked on the repo's `main` branch,
+so check they exist there (`git ls-tree -r --name-only origin/main`).
+
+## Share a filtered view
+`…/#unreal` and `…/#unity` open the site with the games filtered to that engine; `…/#game/<id>` opens one project.
 
 ## Add screenshots & video to a game
 1. Open the project in Unity/Unreal, press Play, and capture 3–5 screenshots at 1920×1080

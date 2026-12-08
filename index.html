@@ -3,11 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Raunak — Game Developer Portfolio</title>
-  <meta name="description" content="Game developer portfolio: Unity (C#) and Unreal Engine 5 (C++) games, gameplay programming and Blender 3D art.">
-  <meta property="og:title" content="Raunak — Game Developer Portfolio">
-  <meta property="og:description" content="Nine games across Unity and Unreal Engine 5: platformers, shooters, a procedural runner and a survival sandbox.">
-  <meta property="og:image" content="assets/covers/project-wanderer.svg">
+  <title>Raunak — Gameplay Programmer (Unity C# · Unreal Engine 5 C++)</title>
+  <meta name="description" content="Gameplay programmer portfolio (Unity C# · Unreal Engine 5 C++). B.Tech CSE 2027, available full-time from June 2027, based in Gurugram, India and open to relocation. One original Unity game and eight course projects, all with source.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://raunakprojectrepose.github.io/">
+  <meta property="og:title" content="Raunak — Gameplay Programmer (Unity C# · Unreal Engine 5 C++)">
+  <meta property="og:description" content="Junior gameplay programmer · B.Tech CSE 2027 · available full-time from June 2027 · Gurugram, India, open to relocation. One original Unity 6 game and eight GameDev.tv course projects in Unity and UE5 C++, all with source.">
+  <meta property="og:image" content="https://raunakprojectrepose.github.io/assets/screenshots/wanderer/world.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="Project Wanderer's seeded world at sunrise: a Blender render placed from the game's world generator, not an in-game capture">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307080d'/><path d='M9 22V10h7a4 4 0 010 8h-3l5 4' stroke='%233df0ff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,12 +21,12 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="skip" href="#games">Skip to games</a>
+  <a class="skip" href="#featured">Skip to projects</a>
 
   <header class="nav" id="nav">
-    <a class="brand" href="#top"><span class="brand-mark">R</span><span data-bind="name">Raunak</span><span class="brand-dot">.dev</span></a>
+    <a class="brand" href="#top"><span class="brand-mark">R</span><span data-bind="name">Raunak</span></a>
     <nav class="nav-links" id="navLinks">
-      <a href="#games">Games</a>
+      <a href="#featured">Games</a>
       <a href="#art">3D Art</a>
       <a href="#achievements">Achievements</a>
       <a href="#skills">Skills</a>
@@ -56,15 +62,22 @@
           <span class="hero-role">I build <span class="grad" id="typer">games</span><span class="caret">_</span></span>
         </h1>
         <p class="hero-sub" data-bind="tagline"></p>
+        <p class="hero-meta" id="heroMeta"></p>
         <div class="hero-actions">
-          <a href="#games" class="btn btn-primary">Play through my work</a>
-          <a href="#resume" class="btn btn-ghost">Résumé ⤓</a>
-          <a href="#" class="btn btn-ghost" id="heroGithub" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="#featured" class="btn btn-primary">See my projects ↓</a>
+          <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" class="btn btn-ghost" data-cv="Unity" target="_blank" rel="noopener">Unity CV (PDF) ↗</a>
+          <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf" class="btn btn-ghost" data-cv="Unreal" target="_blank" rel="noopener">Unreal C++ CV (PDF) ↗</a>
         </div>
+        <p class="hero-links">
+          <a href="#" id="heroLinkedin" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="#" id="heroGithub" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="#unity">Unity projects ↓</a>
+          <a href="#unreal">Unreal C++ projects ↓</a>
+        </p>
         <dl class="stats">
-          <div><dt id="statGames" data-count="9">9</dt><dd>Games built</dd></div>
-          <div><dt data-count="3" data-suffix="×">3×</dt><dd>1st place, game-dev comp</dd></div>
-          <div><dt data-count="4">4</dt><dd>Courses completed</dd></div>
+          <div><dt id="statGames" data-count="9">9</dt><dd id="statGamesLabel">Game projects · 1 original</dd></div>
+          <div><dt data-count="3" data-suffix="×">3×</dt><dd>1st place, Construct-a-thon</dd></div>
+          <div><dt>2027</dt><dd>B.Tech CSE, graduating</dd></div>
           <div><dt>C# · C++</dt><dd>Languages</dd></div>
         </dl>
       </div>
@@ -73,6 +86,7 @@
 
     <!-- FEATURED -->
     <section class="section" id="featured">
+      <p class="kicker">// original work</p>
       <div class="featured" id="featuredCard"></div>
     </section>
 
@@ -80,8 +94,8 @@
     <section class="section" id="games">
       <div class="section-head" data-word="PLAY">
         <p class="kicker">// projects</p>
-        <h2>Games</h2>
-        <p class="lead">Every project is on GitHub with full source. Click a card for systems, tech and media.</p>
+        <h2>Course projects</h2>
+        <p class="lead">Eight games I built while following GameDev.tv's Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Source for every project is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren't included.</p>
       </div>
       <div class="filters" role="toolbar" aria-label="Filter games">
         <button class="chip is-active" data-filter="all">All</button>
@@ -103,6 +117,7 @@
               <h2>3D Art</h2>
               <p class="lead">Modelling, materials and lighting in Blender. Every scene here is built in code and rendered in Cycles.</p>
               <p class="art-hint" aria-hidden="true">keep scrolling <span>→</span></p>
+              <a class="art-skip" href="#achievements">Skip the 3D art ↓</a>
             </div>
           </div>
         </div>
@@ -112,7 +127,7 @@
     <!-- ACHIEVEMENTS -->
     <section class="section" id="achievements">
       <div class="section-head" data-word="UNLOCKED">
-        <p class="kicker">// achievements unlocked</p>
+        <p class="kicker">// awards · events · leadership</p>
         <h2>Achievements</h2>
         <p class="lead">Competitions, events and leadership.</p>
       </div>
@@ -133,7 +148,7 @@
       <div class="section-head" data-word="QUEST LOG">
         <p class="kicker">// training</p>
         <h2>Learning Journey</h2>
-        <p class="lead">Structured courses, each finished with playable projects.</p>
+        <p class="lead">Structured courses. The course projects above came out of these.</p>
       </div>
       <ol class="timeline" id="timeline"></ol>
     </section>
@@ -157,7 +172,8 @@
       <div class="section-head center" data-word="SELECT">
         <p class="kicker">// choose your build</p>
         <h2>Résumé</h2>
-        <p class="lead">The same one-page CV in two builds, ordered for the engine you hire for.</p>
+        <p class="lead">The same one-page CV in two builds, ordered for the engine you hire for. Not sure which? Either works: only the order changes.</p>
+        <p class="contact-meta" id="resumeMeta"></p>
       </div>
       <div class="builds" id="builds"></div>
     </section>
@@ -166,10 +182,11 @@
     <section class="section" id="contact">
       <div class="contact">
         <p class="kicker press">▶ PRESS START</p>
-        <h2>Let's make something playable.</h2>
-        <p class="lead">Open to junior gameplay programming roles, game jams and collaborations.</p>
+        <h2>Get in touch</h2>
+        <p class="lead">Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June 2027. Also up for game jams and collaborations.</p>
         <p class="contact-meta" id="contactMeta"></p>
         <div class="contact-links" id="contactLinks"></div>
+        <p class="contact-note" id="contactNote"></p>
       </div>
     </section>
   </main>
