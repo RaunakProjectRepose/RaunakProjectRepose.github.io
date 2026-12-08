@@ -12,6 +12,7 @@ const PROFILE = {
   role: "Gameplay Programmer (Unity C# · Unreal Engine 5 C++)",   // used in the browser tab title
   tagline: "Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.",
   typer: ["games", "worlds", "game systems", "enemy AI", "in Unity", "in Unreal", "in Blender"],   // "I build …" in the hero; keep each short (two lines at most on a phone)
+  typerSpoken: "I build games, worlds, game systems and enemy AI in Unity, Unreal and Blender.",   // what screen readers hear instead of the typing words: keep it in step with `typer`
   badge: "Open to gameplay programmer roles",   // hero badge, followed by "· <month year>" from `availability`
   location: "Gurugram, India · On-site in Delhi NCR or relocating (India & abroad)",
   locationShort: "Gurugram, India · open to Delhi NCR or relocation",   // hero logistics line
@@ -29,14 +30,15 @@ const PROFILE = {
     artstation: "",                      // e.g. "https://www.artstation.com/you"
     youtube: ""
   },
-  /* Résumés: one card per "build" in the Résumé section. `short` labels the CV buttons in the hero, contact and project modals. */
+  /* Résumés: one card per "build" in the Résumé section. `short` labels the CV buttons in the hero, contact and project modals.
+     `size` (optional) is shown on the Résumé card's View button: update it by hand when the PDF changes. */
   resume: [
     { engine: "Unity", label: "Unity (C#) CV", short: "Unity CV", bestFor: "Best for Unity / C# roles", role: "Gameplay Programmer · Unity (C#)",
       lead: "Opens with Project Wanderer, my original Unity 6 survival-crafting game, then nine GameDev.tv course projects: five Unity and four Unreal Engine 5 C++ ({courseGames} of them are on this site).",
-      file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" },
+      file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf", size: "49 KB" },
     { engine: "Unreal", label: "Unreal Engine 5 (C++) CV", short: "Unreal C++ CV", bestFor: "Best for Unreal Engine / C++ roles", role: "Gameplay Programmer · Unreal Engine 5 (C++)",
       lead: "Opens with the Unreal Engine 5 C++ course projects, Battle Blaster and Shooter Sam (a pawn class hierarchy, GameMode and GameInstance flow, Behavior Tree AI), then Project Wanderer.",
-      file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf" }
+      file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf", size: "49 KB" }
   ],
   about: [
     "I'm a gameplay programmer working in Unity (C#) and Unreal Engine 5 (C++). This site shows {games} of my game projects: Project Wanderer, my own Unity 6 survival-crafting game, and {courseGames} of the nine projects I built in GameDev.tv's Unity and Unreal Engine 5 C++ courses, from 2D platformers and arcade shooters to a first-person arena shooter, a procedural endless runner and a third-person shooter with Behavior Tree AI.",
@@ -59,7 +61,9 @@ const PROFILE = {
    - accent:    card colour; cover: drawn SVG shown when there are no images
    - scope, deepDive [{ title, file, text }], devlog { href, days, arc }: extra depth in the modal
    - mediaKind: how the images were made, shown on the card image and in every image's alt text
-   - screenshots: image paths; an entry made a different way can be { src, kind: "In-game capture" }
+   - screenshots: { src, alt } per image. `alt` says what the image shows (screen readers read it; keep it to what is really
+                in the picture); the page adds "(<mediaKind>)" after it, so it always says how the image was made.
+                An image made a different way adds its own kind: { src, alt, kind: "In-game capture" }. A plain path also works.
    - thumb:     a different image for the card (defaults to the first screenshot); shotsNote: caption above the images
    - code:      [label, path in the repo] key files, linked at github.com/<repo>/blob/main/<path>
    - codeNote:  one line about what in the repo is mine and what isn't
@@ -109,7 +113,10 @@ const GAMES = [
     tech: ["Unity 6", "C#", "ScriptableObjects", "JSON Serialization", "Input System", "TextMesh Pro"],
     repo: "https://github.com/RaunakProjectRepose/Project-Wanderer",
     mediaKind: "Blender render · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/wanderer/world.jpg", "assets/screenshots/wanderer/chest-ui.jpg", "assets/screenshots/wanderer/seeds.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/wanderer/world.jpg", alt: "Seed 12345 at sunrise: low-poly trees, rocks and bushes on grassland below mountains, with a chest, a campfire and a log in front" },
+      { src: "assets/screenshots/wanderer/chest-ui.jpg", alt: "The inventory, chest and hotbar overlay above an open chest by a campfire. Inventory: Wood 23, Stone 14, Fiber 9, Iron Ore 4, Chest 1, Campfire 1. Chest, 7 / 20: Wood 99, Wood 61, Stone 99, Stone 37, Iron Ore 26, Fiber 48, Campfire 2. Hotbar durability: Hand 25/25, Stone Axe 9/25, Stone Pickaxe 4/25, Iron Axe 46/50 (selected), Iron Pickaxe 31/50" },
+      { src: "assets/screenshots/wanderer/seeds.jpg", alt: "Chart, One world generator, three seeds: WorldGenerator.cs re-run with Unity's Random tries 50 trees, 30 rocks, 15 iron veins and 40 bushes in a 100 × 100 m area and keeps a spot only if it is at least 7 m from everything placed before. Seed 12345 (scene default): 61 placed, 32 trees, 11 rocks, 5 iron, 13 bushes. Seed 2024: 67 placed, 35 trees, 13 rocks, 7 iron, 12 bushes. Seed 777: 69 placed, 41 trees, 12 rocks, 6 iron, 10 bushes. Same camera and 10:00 light for all three" }],
     shotsNote: "Renders made in Blender for this page, not in-game captures. The trees, rocks, iron veins and bushes stand exactly where the project's WorldGenerator places them (its code re-run with Unity's Random: seed 12345 in the first two images, three seeds side by side in the third), and the sun angle follows its DayNightController (07:00 in the first two, 10:00 in the third). The low-poly models, grass, campfire and lighting were made in Blender for this page: in the project the trees, rocks, iron veins, bushes and chest are still placeholder cubes, and the campfire is a craftable item rather than a placed object. The inventory, chest and hotbar overlay is laid out from the UI prefabs and scripts (5-column slot grids, the \"7 / 20\" chest capacity, durability shown green, yellow or red); item names stand in for icons, which the project doesn't have yet."
   },
   {
@@ -135,7 +142,10 @@ const GAMES = [
     tech: ["Unity 6", "C#", "ScriptableObjects", "NavMesh", "Starter Assets FPS", "Particle FX"],
     repo: "https://github.com/RaunakProjectRepose/SharpShooter-Prototype",
     mediaKind: "Blender render · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/sharpshooter/1.jpg", "assets/screenshots/sharpshooter/2.jpg", "assets/screenshots/sharpshooter/3.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/sharpshooter/1.jpg", alt: "First-person view, gun at the right edge: a glowing purple robot in a grey room lined with pipes and glowing green plants" },
+      { src: "assets/screenshots/sharpshooter/2.jpg", alt: "A turret on top of a ramp in a dim room lit purple, with glowing green plants on the floor" },
+      { src: "assets/screenshots/sharpshooter/3.jpg", alt: "A grey industrial hall: stacked pipes under a walkway, a turret on the walkway and white pipe arches above" }],
     shotsNote: "Rendered in Blender from the project's own level, meshes, materials and lights. Robots and weapons placed from the project's prefabs."
   },
   {
@@ -165,7 +175,11 @@ const GAMES = [
     tech: ["Unreal Engine 5", "C++", "Actor Components", "GameMode + GameInstance", "Enhanced Input", "Niagara", "UMG"],
     repo: "https://github.com/RaunakProjectRepose/Battle-Blaster",
     mediaKind: "Blender render · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/battle-blaster/1.jpg", "assets/screenshots/battle-blaster/2.jpg", "assets/screenshots/battle-blaster/3.jpg", "assets/screenshots/battle-blaster/4.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/battle-blaster/1.jpg", alt: "Close-up of the orange tank on a grey grid floor, with blue enemy towers behind low walls" },
+      { src: "assets/screenshots/battle-blaster/2.jpg", alt: "The tank seen from above and behind in an open corner of the walled arena" },
+      { src: "assets/screenshots/battle-blaster/3.jpg", alt: "Angled overview of the level: a walled grid arena of low maze walls with blue towers spread across it" },
+      { src: "assets/screenshots/battle-blaster/4.jpg", alt: "Top-down map of the level: maze walls, towers spread across the arena and the tank near the centre" }],
     shotsNote: "Rendered in Blender from the project's own levels, Blueprints, meshes and textures, read out of the Unreal .umap/.uasset files. The tank sits at the level's PlayerStart (moved by hand in the close-up) with tower turrets aimed at it as in play. The gameplay view uses the tank's own spring-arm camera."
   },
   {
@@ -192,7 +206,12 @@ const GAMES = [
     repo: "https://github.com/RaunakProjectRepose/StarBlaster-ArcadeShooter",
     mediaKind: "Composed from game sprites",
     play: "", video: "",
-    screenshots: ["assets/screenshots/starblaster/card.jpg", "assets/screenshots/starblaster/1.jpg", "assets/screenshots/starblaster/2.jpg", "assets/screenshots/starblaster/3.jpg", "assets/screenshots/starblaster/vertical-1.jpg"],
+    screenshots: [
+      { src: "assets/screenshots/starblaster/card.jpg", alt: "Landscape cover: the blue player ship firing up at an arc of red, purple and gold enemy ships, one exploding, among asteroids" },
+      { src: "assets/screenshots/starblaster/1.jpg", alt: "Portrait game view: the player ship firing at a tight cluster of red, gold and purple enemies" },
+      { src: "assets/screenshots/starblaster/2.jpg", alt: "Portrait game view: two purple and two red enemies at the top, the player ship below" },
+      { src: "assets/screenshots/starblaster/3.jpg", alt: "Portrait game view: an arc of gold enemy ships firing down at the player ship" },
+      { src: "assets/screenshots/starblaster/vertical-1.jpg", alt: "Full portrait frame: the player ship below a cluster of red, gold and purple enemies" }],
     thumb: "assets/screenshots/starblaster/card.jpg",
     shotsNote: "Composed from the project's own sprites, enemy prefabs and wave path data. The first image is a landscape cover made from the same sprites; the others show the portrait game view."
   },
@@ -218,7 +237,10 @@ const GAMES = [
     tech: ["Unity 6", "C#", "Procedural Generation", "Cinemachine", "Coroutines"],
     repo: "https://github.com/RaunakProjectRepose/RoyalRun-ProceduralRunner",
     mediaKind: "Blender render · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/royalrun/1.jpg", "assets/screenshots/royalrun/2.jpg", "assets/screenshots/royalrun/3.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/royalrun/1.jpg", alt: "The King running away from the camera down a white stone road lined with lanterns, a coin and an apple ahead" },
+      { src: "assets/screenshots/royalrun/2.jpg", alt: "High view along the track: lantern posts, fences, coins and apples set out in lanes" },
+      { src: "assets/screenshots/royalrun/3.jpg", alt: "Side view of the King mid-stride beside a row of gold coins and a large red apple" }],
     shotsNote: "Rendered in Blender from the project's prefabs, materials, skybox and post-processing settings. The track is laid out by re-running the level generator's chunk and pickup rules; the King's run pose is set by hand."
   },
   {
@@ -247,7 +269,8 @@ const GAMES = [
     tech: ["Unreal Engine 5", "C++", "AIController", "Behavior Trees", "Niagara", "UMG", "Animation Blueprints"],
     repo: "https://github.com/RaunakProjectRepose/Shooter-Sam",
     mediaKind: "Key art · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/shooter-sam/keyart.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/shooter-sam/keyart.jpg", alt: "An armoured player seen from behind, firing a rifle down a lit sci-fi station corridor at two enemies by a door marked C-12" }],
     shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the game's map and its marketplace character and rifle assets aren't in the repo. It is styled after how this course project usually looks (a sci-fi station, an armoured player firing a hitscan rifle at AI enemies), using original procedural models."
   },
   {
@@ -273,7 +296,10 @@ const GAMES = [
     tech: ["Unity 6", "C#", "Timeline", "URP", "Particle Systems"],
     repo: "https://github.com/RaunakProjectRepose/GalaxyStrike-TimelineShooter",
     mediaKind: "Blender render · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/galaxystrike/1.jpg", "assets/screenshots/galaxystrike/2.jpg", "assets/screenshots/galaxystrike/3.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/galaxystrike/1.jpg", alt: "The player ship from behind, flying low over forested hills between rocky cliffs under a dark blue sky" },
+      { src: "assets/screenshots/galaxystrike/2.jpg", alt: "The ship banking past a tall cliff above the treetops" },
+      { src: "assets/screenshots/galaxystrike/3.jpg", alt: "The ship deep in a dark canyon below tall peaks, small lights glowing among the trees" }],
     shotsNote: "Rendered in Blender from the project's terrain data, painted trees, skybox and fog. Each camera sits on the player's recorded flight path from the Master Timeline; the ship is placed within its steering range."
   },
   {
@@ -300,8 +326,14 @@ const GAMES = [
     repo: "https://github.com/RaunakProjectRepose/TileVania-Extended",
     mediaKind: "Rendered from scene data",
     play: "", video: "",
-    screenshots: ["assets/screenshots/tilevania/1.jpg", "assets/screenshots/tilevania/2.jpg", "assets/screenshots/tilevania/3.jpg", "assets/screenshots/tilevania/4.jpg",
-                  "assets/screenshots/tilevania/map-level1.jpg", "assets/screenshots/tilevania/map-level2.jpg", "assets/screenshots/tilevania/map-level3.jpg"],
+    screenshots: [
+      { src: "assets/screenshots/tilevania/1.jpg", alt: "The player on a mossy cave ledge beside a coin, with a big coin, a pink slime, a ladder and pools of water nearby" },
+      { src: "assets/screenshots/tilevania/2.jpg", alt: "The exit door on a mossy ledge, with floor spikes nearby and water below" },
+      { src: "assets/screenshots/tilevania/3.jpg", alt: "The player on a ledge, a pink slime below and a coin further along" },
+      { src: "assets/screenshots/tilevania/4.jpg", alt: "The player alone on a ledge in a large dark cave section" },
+      { src: "assets/screenshots/tilevania/map-level1.jpg", alt: "Full map of Level 1: a winding cave loop with water pools, a ladder and the exit door at the bottom right" },
+      { src: "assets/screenshots/tilevania/map-level2.jpg", alt: "Full map of Level 2: two long cave passages joined on the left, with water pools, coins, slimes and the exit door on the left" },
+      { src: "assets/screenshots/tilevania/map-level3.jpg", alt: "Full map of Level 3: an S-shaped cave with a ladder on the left and the exit door at the top right" }],
     shotsNote: "Rendered directly from the project's scene and tilemap data. Last three images are full maps of Levels 1–3."
   },
   {
@@ -324,18 +356,24 @@ const GAMES = [
     tech: ["Unreal Engine 5", "C++", "UPROPERTY", "Actors"],
     repo: "https://github.com/RaunakProjectRepose/Obstacle-Assault",
     mediaKind: "Key art · not in-game",
-    play: "", video: "", screenshots: ["assets/screenshots/obstacle-assault/keyart.jpg"],
+    play: "", video: "", screenshots: [
+      { src: "assets/screenshots/obstacle-assault/keyart.jpg", alt: "A runner on a path of floating islands above the clouds, heading for glowing purple cubes, spinning disks and a small building on the far island" }],
     shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the repo holds the C++ source but no level. It is styled after how this course project usually looks (floating islands, glowing cube obstacles, spinning disks), and the cubes and disks move like the project's MovingPlatform code: a set velocity that reverses after MoveDistance, and a fixed RotationVelocity."
   }
 ];
 
 /* Blender / 3D art. Put renders in assets/art/: `image` is the card (<name>-card.jpg; tools/make-thumbs.py makes the
-   smaller .webp copy the page shows), `full` the full-size render. The gallery adapts to any number of pieces. */
+   smaller .webp copies the page shows), `full` the full-size render, `alt` what the picture shows (for screen readers).
+   The gallery adapts to any number of pieces. */
 const ART = [
-  { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg" },
-  { title: "Treasure Props",    note: "Blender · Procedural materials & wear",   image: "assets/art/props-card.jpg",   full: "assets/art/props.jpg" },
-  { title: "Stone Golem",       note: "Blender · Character & shading",           image: "assets/art/golem-card.jpg",   full: "assets/art/golem.jpg" },
-  { title: "Late-Night Dev Desk", note: "Blender · Cycles lighting & set dressing", image: "assets/art/desk-card.jpg",  full: "assets/art/desk.jpg" }
+  { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg",
+    alt: "A low-poly mountain lake: a snowy peak above pine and autumn trees, a log cabin with a lit window and a smoking chimney, a small jetty, and rocks and flowers on the grass in front" },
+  { title: "Treasure Props",    note: "Blender · Procedural materials & wear",   image: "assets/art/props-card.jpg",   full: "assets/art/props.jpg",
+    alt: "An open treasure chest glowing with gold coins beside a wooden barrel topped by a lantern, with red and blue potion bottles and loose coins on wooden planks" },
+  { title: "Stone Golem",       note: "Blender · Character & shading",           image: "assets/art/golem-card.jpg",   full: "assets/art/golem.jpg",
+    alt: "A golem of mossy boulders with glowing orange cracks, glowing eyes and core, and amber crystals on its shoulders, standing on grass in a misty forest" },
+  { title: "Late-Night Dev Desk", note: "Blender · Cycles lighting & set dressing", image: "assets/art/desk-card.jpg",  full: "assets/art/desk.jpg",
+    alt: "A desk at night: a laptop showing an orange vehicle on a grid floor, a desk lamp, an open notebook and pencil, a crumpled paper ball and a mug, with blurred city lights through the window" }
 ];
 
 /* Achievements. icon: trophy | medal | pad | bolt | flag | tool.

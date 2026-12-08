@@ -7,9 +7,9 @@ Almost everything lives in **`js/data.js`**; the page is drawn from it by `js/ma
 
 | What | Where |
 |---|---|
-| Name, tagline, hero typer words, badge, availability, links, CVs, About text | `PROFILE` |
+| Name, tagline, hero typer words (and `typerSpoken`, the sentence screen readers hear instead), badge, availability, links, CVs (with their `size`), About text | `PROFILE` |
 | Games: text, tech, links, screenshots, video, play link, course, key files | `GAMES` |
-| Blender renders | `ART` |
+| Blender renders (with `alt`: what each picture shows) | `ART` |
 | Achievements | `ACHIEVEMENTS` |
 | Skills, and the courses shown in the Learning Journey | `SKILLS`, `COURSES` |
 
@@ -30,7 +30,7 @@ The comment above `GAMES` in `js/data.js` is the reference; in short:
 | `version` | Exact engine version (`ProjectSettings/ProjectVersion.txt`, or the `.uproject` `EngineAssociation`). The card's engine tag ("UNITY 6 · C#", "UE 5.6 · C++") is built from it. |
 | `features`, `tech`, `deepDive`, `scope`, `devlog` | What you built, shown on the card and in the project window. |
 | `code`, `codeNote` | `[label, path]` key files, linked on the repo's `main` branch: check they exist (`git ls-tree -r --name-only origin/main`). |
-| `screenshots`, `thumb`, `mediaKind`, `shotsNote` | Images, and how they were made: see below. |
+| `screenshots`, `thumb`, `mediaKind`, `shotsNote` | Images (`{ src, alt }`), and how they were made: see below. |
 | `play`, `playKind`, `video` | Play link (`playKind: "download"` for a Windows build), and a YouTube link or `.mp4`/`.webm` path. |
 | `accent`, `cover` | Card colour, and the drawn SVG used when there are no images. |
 
@@ -47,15 +47,18 @@ Several games currently show Blender renders or key art, and their captions say 
    Never overwrite the existing renders (`1.jpg`, `keyart.jpg`, `world.jpg` …): their captions describe how *they* were made.
 3. In `js/data.js`, add the paths to the game's `screenshots` and say what they are. Either mark each new one:
    ```js
-   screenshots: [{ src: "assets/screenshots/royalrun/capture-1.jpg", kind: "In-game capture" }, "assets/screenshots/royalrun/1.jpg"],
+   screenshots: [{ src: "assets/screenshots/royalrun/capture-1.jpg", alt: "The King running down a lane towards a row of coins", kind: "In-game capture" }, …],
    ```
    or, if every image is now an in-game capture, set `mediaKind: "In-game capture"` and rewrite `shotsNote` to match.
+   `alt` says only what the picture shows (look at it while you write it); the page adds the title, the image number and the kind,
+   e.g. "Royal Run image 1: The King running … (In-game capture)".
    The first screenshot is the card image unless `thumb` names another one.
 4. Run `python3 tools/make-thumbs.py` (needs Pillow) to make the small WebP copies the page actually loads
-   (`thumb/<name>-640/960/1280.webp`). Without them the page still works, using the full-size files.
+   (`thumb/<name>-640/720/960/1280.webp`; the widths must match `THUMB_W` in `js/main.js`). Without them the page still works, using the full-size files.
 5. Optional `video: "https://youtu.be/XXXXXXXXXXX"` adds a player to the project window and a "▶ Watch" button to the card.
 
-New Blender renders go in `assets/art/` as `<name>-card.jpg` (card) plus `<name>.jpg` (full size); run the thumbs script for those too.
+New Blender renders go in `assets/art/` as `<name>-card.jpg` (card) plus `<name>.jpg` (full size); run the thumbs script for those too
+(it makes `<name>-card.webp` and the phone-sized `<name>-card-540.webp`), and give the `ART` entry an `alt`.
 
 ## Update by hand
 These copies of the data live in `index.html` and don't update themselves:
@@ -64,14 +67,47 @@ These copies of the data live in `index.html` and don't update themselves:
 - The `<noscript>` block under the featured project: CV links and one repo link per game.
 - No-JavaScript fallbacks the script overwrites: hero badge, tagline, logistics line, stat labels, the games-section lead, contact lead.
 - The "3×" Construct-a-thon stat in the hero.
+- The hero heading's hidden sentence (`data-bind="typerSpoken"`): keep it the same as `PROFILE.typerSpoken`.
+- The CV sizes (`size: "49 KB"` in `PROFILE.resume`) whenever a PDF is replaced.
 - Prose numbers in `js/data.js` that are not tokens, e.g. "an 18-day dev log" and the CV leads' "nine GameDev.tv course projects".
 
 ## Keep it fast
 - Images: always run `tools/make-thumbs.py` after adding one, and keep originals under ~400 KB.
 - Only the opening hero is above the fold; everything else loads lazily. Don't add `loading="eager"` to cards.
-- Motion respects the visitor's "reduce motion" setting: the starfield draws once, the typer stops, and scroll effects turn off.
-  Test new effects with it on (DevTools → Rendering → Emulate `prefers-reduced-motion`).
-- No trackers or third-party scripts. The only outside request is Google Fonts.
+- Phones and touch screens skip the per-frame image parallax, the sliding outline words and the bar's blur.
+- No trackers or third-party scripts. The only outside request is Google Fonts, loaded without blocking the first paint.
+
+## Motion and accessibility
+Reduced motion means the visitor's system setting **or** the page's own "Reduce motion" switch in the top bar. The switch is
+remembered on that device (`localStorage`), applied before the first paint by the small script in `<head>`, and hidden when the
+system already asks for reduced motion (it can only calm the page, never re-enable motion). Both feed the same `reduce` flag in
+`js/main.js`; in `css/style.css` the `@media (prefers-reduced-motion: reduce)` block and the `:root[data-motion="reduce"]` rules
+below it must stay in step.
+
+| Effect | Starts | Ends | With reduced motion |
+|---|---|---|---|
+| Starfield | hero on screen (tab visible, no project open) | pauses off-screen | one still sky (also on Data Saver) |
+| Typer | hero on screen | after one pass, on the first word | first word only |
+| Caret, "open to work" pulse, scroll hint | page load | 5 blinks / 2 pulses / 2 cycles | still |
+| Hero fade, featured tilt, quest-log fill | scrolling | follows the scroll | off |
+| Card image parallax, sliding outline words | scrolling (mouse screens ≥ 760 px) | follows the scroll | off |
+| Card, achievement, build and skill entrances | first time on screen | once | shown in place |
+| 3D art sideways gallery | scrolling (≥ 760 × 520 px) | follows the scroll | a normal swipe row |
+| XP bar fill | scrolling | follows the scroll | **stays**: it only shows how far down you are |
+| XP runner and flag | scrolling / reaching the end | runner stops with the scroll, flag waves 3 s | hidden |
+| Hover lifts and zooms, SELECT blink | mouse hover | 3 blinks | off (colour changes stay) |
+| "PRESS START" blink | page load | 4 blinks | still |
+| Smooth scrolling | in-page links | jumps farther than 1.5 screens are instant | instant |
+
+Test new effects with reduced motion on (DevTools → Rendering → Emulate `prefers-reduced-motion`, or the page's switch).
+
+Keyboard checks before publishing:
+- Tab from the top: skip link, name, Reduce motion, ☰ (narrow windows), menu links, hero buttons. Every stop shows a cyan ring, also over images.
+- Narrow window: ☰ opens the menu, Tab goes into it, Esc closes it and returns to ☰.
+- "Unreal C++ projects" in the hero moves focus to the first Unreal project; a screen reader hears "Showing 3 of 8 …".
+- Enter on a card opens the project with focus on its title; Tab stays inside; Esc closes it and focus returns to the card.
+  A shared `#game/<id>` link: closing it focuses that project's card.
+- "Skip the 3D art" stays on screen over the gallery and lands on Achievements.
 
 ## Make Unity games playable in the browser
 1. Unity → `File > Build Profiles` → **Web** → *Switch Platform*.

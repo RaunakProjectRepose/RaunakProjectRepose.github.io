@@ -14,15 +14,32 @@
   const warn = msg => console.warn(`[portfolio] data.js: ${msg}`);
   const ext = 'target="_blank" rel="noopener"', extMe = 'target="_blank" rel="me noopener"';
   const vh = t => `<span class="vh">${esc(t)}</span>`;                    // read by screen readers, not shown
-  const arrow = c => `<span aria-hidden="true">${c}</span>`;               // ↗ / ↓ are decoration, not part of a link's name
-  const label = (text, more = "", arr = "") => `<span>${esc(text)}${more ? vh(more) : ""}${arr ? " " + arrow(arr) : ""}</span>`;
+  const NEW_TAB = " (new tab)";
+  // ↗ / ↓ and the other glyphs are decoration, not part of a name; ↗ links open a new tab, and screen readers are told so
+  const arrow = c => `<span aria-hidden="true">${c}</span>${c === "↗" ? vh(NEW_TAB) : ""}`;
+  const glyph = c => (c ? `<span aria-hidden="true">${c}</span> ` : "");   // ★ ▶ ⤓ ✓ ◔ before a label
+  const label = (text, more = "", arr = "", icon = "") => `<span>${glyph(icon)}${esc(text)}${more ? vh(more) : ""}${arr ? " " + arrow(arr) : ""}</span>`;
 
+  /* ---------- motion: the OS "reduce motion" setting or the page's own "Reduce motion" switch turn every effect off ---------- */
+  const root = document.documentElement;
+  const store = {   // localStorage can throw (blocked storage, private modes): the switch then lasts for this visit only
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* not saved */ } }
+  };
   const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
-  let reduce = reduceMQ.matches;
-  const canHover = matchMedia("(hover: hover)").matches;
+  let calm = store.get("motion") === "reduce";   // the switch; the inline script in <head> applies it before the first paint
+  let reduce = reduceMQ.matches || calm;
+  const canHover = matchMedia("(hover: hover)").matches, coarse = matchMedia("(pointer: coarse)").matches;
+  const saveData = !!navigator.connection?.saveData;   // Data Saver on: the starfield is painted once, like under reduced motion
+  // long in-page jumps are instant: a smooth glide would play every scroll effect on the way in fast-forward
+  const far = el => Math.abs(el.getBoundingClientRect().top) > innerHeight * 1.5;
+  const instantly = fn => { const was = root.style.scrollBehavior; root.style.scrollBehavior = "auto"; try { fn(); } finally { root.style.scrollBehavior = was; } };
+  let pinned = false, lite = false;   // set by layout(): the art gallery is pinned; phone/touch "lite" mode skips per-frame parallax
+  const docTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };   // ignores transforms
 
   /* ---------- data: a missing list becomes [], and likely mistakes are reported in the console ---------- */
-  const P = typeof PROFILE === "object" && PROFILE ? PROFILE : {};
+  const haveData = typeof PROFILE === "object" && !!PROFILE;   // false when js/data.js failed to load or has a syntax error
+  const P = haveData ? PROFILE : {};
   P.links = P.links || {}; P.resume = list(P.resume); P.about = list(P.about);
   const games = typeof GAMES !== "undefined" ? list(GAMES).filter(g => g && typeof g === "object") : [];
   const art = typeof ART !== "undefined" ? list(ART) : [];
@@ -60,13 +77,15 @@
   const fill = t => String(t ?? "").replace(/\{(games|courseGames)\}/g, (m, k) => word(k === "games" ? games.length : courseGames.length));   // counts in data.js prose
 
   /* ---------- images: small WebP copies (tools/make-thumbs.py) in cards and modals, originals for full size ---------- */
-  const THUMB_W = [640, 960, 1280];
+  const THUMB_W = [640, 720, 960, 1280];   // the widths tools/make-thumbs.py writes
   // `sizes` follow the CSS layout: one card column up to 760 px, two up to 1083 px, three at the 1200 px max width;
   // the featured image stacks at 900 px (see css/style.css RESPONSIVE).
   const SIZES = { card: "(max-width: 760px) 100vw, (max-width: 1083px) 50vw, 380px", feat: "(max-width: 900px) 100vw, 710px",
-                  hero: "(max-width: 1000px) 100vw, 960px", shot: "(max-width: 600px) 100vw, 240px" };
+                  // the modal is full-width up to 520 px and has 20 px padding above that; its image grid is one column up to ~400 px
+                  hero: "(max-width: 520px) 100vw, (max-width: 1000px) calc(100vw - 40px), 960px", shot: "(max-width: 400px) calc(100vw - 40px), (max-width: 600px) 50vw, 240px",
+                  art: "(max-width: 759px) 72vw, 560px" };   // the phone strip's 72vw cards; pinned cards are at most 560 px wide
   const smallOf = src => (/^assets\/screenshots\/.+\.(jpe?g|png)$/i.test(src) ? THUMB_W.map(w => [src.replace(/([^/]+)\.\w+$/, `thumb/$1-${w}.webp`), w])
-    : /^assets\/art\/.+-card\.jpe?g$/i.test(src) ? [[src.replace(/\.\w+$/, ".webp")]] : null);
+    : /^assets\/art\/.+-card\.jpe?g$/i.test(src) ? [[src.replace(/\.\w+$/, "-540.webp"), 540], [src.replace(/\.\w+$/, ".webp"), 900]] : null);
   const imgTag = (src, alt, { sizes = "", lazy = true, fallback = "", extra = "" } = {}) => {
     const v = smallOf(src), set = v && v.length > 1 ? v.map(([u, w]) => `${encodeURI(u)} ${w}w`).join(", ") : "";
     return `<img src="${url(v ? v[Math.min(1, v.length - 1)][0] : src)}"${set ? ` srcset="${esc(set)}" sizes="${sizes}"` : ""}${v ? ` data-full="${url(src)}"` : ""}` +
@@ -79,10 +98,11 @@
     delete i.dataset[i.dataset.full ? "full" : "fallback"];
     i.removeAttribute("srcset"); i.src = next;
   }, true);
-  // screenshots: "path" (made as described by the game's mediaKind) or { src, kind } for an image made another way
-  const shotOf = (g, s) => (typeof s === "string" ? { src: s, kind: g.mediaKind || "" } : { src: s?.src || "", kind: s?.kind ?? g.mediaKind ?? "" });
-  const cardShot = g => (g.thumb ? shotOf(g, g.thumb) : g.screenshots.length ? shotOf(g, g.screenshots[0]) : { src: g.cover || "", kind: "" });
-  const altFor = (g, s, n) => `${g.title}${n ? ` image ${n}` : ""}${s.kind ? ` (${s.kind})` : ""}`;
+  // screenshots: "path" or { src, alt } (made as described by the game's mediaKind), or { src, alt, kind } for an image made another way
+  const shotOf = (g, s) => (typeof s === "string" ? { src: s, alt: "", kind: g.mediaKind || "" } : { src: s?.src || "", alt: s?.alt || "", kind: s?.kind ?? g.mediaKind ?? "" });
+  const cardShot = g => (g.thumb ? shotOf(g, g.thumb) : g.screenshots.length ? shotOf(g, g.screenshots[0]) : { src: g.cover || "", alt: "", kind: "" });
+  // what the image shows, then how it was made: "Royal Run image 2: High view along the track … (Blender render · not in-game)"
+  const altFor = (g, s, n) => `${g.title}${n ? ` image ${n}` : ""}${s.alt ? `: ${s.alt}` : ""}${s.kind ? ` (${s.kind})` : ""}`;
 
   /* ---------- page hooks ---------- */
   const modal = $("#modal"), mbody = $("#modalBody"), grid = $("#gameGrid"), featCard = $("#featuredCard");
@@ -96,13 +116,16 @@
   /* ---------- profile bindings ---------- */
   const baseTitle = P.name && P.role ? `${P.name} — ${P.role}` : document.title;
   part("profile", () => {
+    // without data the static hero (CVs, LinkedIn, GitHub, logistics) stays as written in index.html: nothing is removed
+    if (!haveData) { warn("PROFILE is missing (did js/data.js fail to load?); the hero keeps its built-in links"); return; }
     document.title = baseTitle;
     $$("[data-bind]").forEach(el => { const v = P[el.dataset.bind]; if (v && typeof v === "string") el.textContent = v; });
     const initial = (P.name || "R").charAt(0).toUpperCase();
     $$("#avatarInitial, .brand-mark").forEach(el => { el.textContent = initial; });
     [["#heroGithub", P.links.github], ["#heroLinkedin", P.links.linkedin]].forEach(([s, h]) => { const a = $(s); if (a) { if (h) a.href = safeUrl(h); else a.remove(); } });
     $$("[data-cv]").forEach(a => { const r = cvFor(a.dataset.cv); if (r) { a.href = safeUrl(r.file); a.innerHTML = label(`${r.short || r.label} (PDF)`, "", "↗"); } else a.remove(); });
-    setText("#heroMeta", [P.education, P.locationShort, availFrom && `${P.seeking ? P.seeking + " " : ""}${availFrom}`].filter(Boolean).join(" · "));
+    const meta = [P.education, P.locationShort, availFrom && `${P.seeking ? P.seeking + " " : ""}${availFrom}`].filter(Boolean).join(" · ");
+    if (meta) setText("#heroMeta", meta);
     if (!P.available) $("#availBadge")?.remove();
     else if (availFrom) setText("#availText", `${P.badge || "Open to opportunities"} · ${availFrom}`);
     setText("#contactMeta", [P.availability, P.location].filter(Boolean).join(" · "));
@@ -122,7 +145,7 @@
   const BRIGHT = "rgb(160,245,255)", DIM = "rgb(220,225,255)";
   const sizeStars = () => {   // true when the canvas changed size; resizes keep the same sky, stretched
     if (!ctx) return false;
-    const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, coarse ? 1 : 2), w = cv.clientWidth, h = cv.clientHeight;   // phones: 2 px stars look the same at 1x, for a quarter of the pixels
     if (w === W && h === H && dpr === DPR) return false;
     stars.forEach(s => { if (W) s.x *= w / W; if (H) s.y *= h / H; });
     W = w; H = h; DPR = dpr;
@@ -146,7 +169,7 @@
         s.y += (s.z * .25 - warp * s.z * 22) * k;
         if (s.y > H) { s.y = 0; s.x = Math.random() * W; } else if (s.y < 0) { s.y = H; s.x = Math.random() * W; }
       }
-      const x = s.x - mx * 40 * s.z, y = s.y - my * 40 * s.z, len = k ? Math.abs(warp) * 34 * s.z : 0;
+      const x = s.x - mx * 24 * s.z, y = s.y - my * 24 * s.z, len = k ? Math.abs(warp) * 34 * s.z : 0;
       const c = s.z > .8 ? BRIGHT : DIM; if (c !== cur) ctx.fillStyle = cur = c;
       ctx.globalAlpha = k ? .35 + .65 * Math.abs(Math.sin(t / 900 + s.t)) * s.z : .35 + .45 * s.z;
       ctx.fillRect(x, warp < 0 ? y - len : y, s.z * 2, s.z * 2 + len);
@@ -154,7 +177,7 @@
     ctx.globalAlpha = 1;
   };
   const heroLive = () => !reduce && heroVisible && !isOpen() && !document.hidden;
-  const starsOn = () => !!ctx && heroLive();
+  const starsOn = () => !!ctx && !saveData && heroLive();
   const loop = t => {
     starRaf = 0;
     if (!starsOn()) { lastT = 0; return; }
@@ -166,16 +189,23 @@
   sizeStars();
   addEventListener("pointermove", e => { if (reduce || !W) return; mx = e.clientX / W - .5; my = e.clientY / H - .5; }, { passive: true });
 
-  const typer = $("#typer"), words = list(P.typer).length ? list(P.typer) : [typer?.textContent || "games"];
-  let tw = 0, ti = words[0].length, tdel = true, typerT = 0;
-  const typerOn = () => !!typer && words.length > 1 && heroLive();
+  // the typer runs through the words once and comes to rest on the first; screen readers read PROFILE.typerSpoken instead
+  const typer = $("#typer"), heroRole = $(".hero-role"), words = list(P.typer).length ? list(P.typer) : [typer?.textContent || "games"];
+  let tw = 0, ti = words[0].length, tdel = true, typerT = 0, typed = false;
+  const typerOn = () => !!typer && !typed && words.length > 1 && heroLive();
   const tick = () => {
     typerT = 0;
     if (!typerOn()) return;
     const w = words[tw];
     typer.textContent = w.slice(0, ti);
     if (tdel) { ti--; if (ti < 0) { tdel = false; tw = (tw + 1) % words.length; ti = 0; } }
-    else { ti++; if (ti > words[tw].length) { tdel = true; typerT = setTimeout(tick, 1800); return; } }
+    else {
+      ti++;
+      if (ti > words[tw].length) {
+        if (tw === 0) { typed = true; heroRole?.classList.add("is-typed"); return; }   // back on the first word: done, and the caret stops
+        tdel = true; typerT = setTimeout(tick, 1800); return;
+      }
+    }
     typerT = setTimeout(tick, tdel ? 45 : 85);
   };
   const startTyper = delay => { if (!typerT && typerOn()) typerT = setTimeout(tick, delay); };
@@ -191,9 +221,19 @@
   document.addEventListener("visibilitychange", heroFx);
 
   /* ---------- nav ---------- */
-  const setMenu = o => { links?.classList.toggle("is-open", o); toggle?.setAttribute("aria-expanded", o); };
-  toggle?.addEventListener("click", () => setMenu(!links?.classList.contains("is-open")));
+  const menuOpen = () => !!links?.classList.contains("is-open");
+  const setMenu = o => { links?.classList.toggle("is-open", o); toggle?.setAttribute("aria-expanded", o); };   // the name stays "Menu"; aria-expanded says open or closed
+  toggle?.addEventListener("click", () => setMenu(!menuOpen()));
   links?.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+  nav?.addEventListener("focusout", e => { if (menuOpen() && e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false); });   // Tab out of the menu closes it
+
+  /* ---------- the "Reduce motion" switch (hidden when the OS already asks for reduced motion) ---------- */
+  const motionBtn = $("#motionToggle");
+  const syncMotion = () => {
+    if (calm) root.setAttribute("data-motion", "reduce"); else root.removeAttribute("data-motion");
+    if (motionBtn) { motionBtn.hidden = reduceMQ.matches; motionBtn.setAttribute("aria-pressed", String(reduce)); }
+  };
+  syncMotion();
   part("nav", () => {
     if (!links || typeof IntersectionObserver === "undefined") return;
     const navMap = new Map($$("a", links).map(a => [a.getAttribute("href").slice(1), a]));
@@ -217,41 +257,48 @@
     const id = esc(g.id), cv = where === "modal" && cvFor(g.engine), btn = (cls, href, attrs, inner) => `<a class="btn ${cls} btn-sm" href="${href}" ${attrs}>${inner}</a>`;
     return [
       where === "feat" && btn("btn-primary", `#game/${id}`, `data-open="${id}"`, label("View project", `: ${g.title}`)),
-      g.play && btn("btn-primary", url(g.play), ext, label(g.playKind === "download" ? "⤓ Download the build" : where === "modal" ? "▶ Play in browser" : "▶ Play", ` ${g.title}`)),
-      g.video && where !== "modal" && btn("btn-ghost", `#game/${id}`, `data-open="${id}"`, label("▶ Watch", ` the ${g.title} video`)),
-      g.video && where === "modal" && !embed(g.video, g.title) && btn("btn-ghost", url(g.video), ext, label("▶ Watch the clip", ` of ${g.title}`, "↗")),
+      g.play && btn("btn-primary", url(g.play), ext, g.playKind === "download" ? label("Download the build", ` of ${g.title}`, "↗", "⤓")
+        : label(where === "modal" ? "Play in browser" : "Play", ` ${g.title}`, "↗", "▶")),
+      g.video && where !== "modal" && btn("btn-ghost", `#game/${id}`, `data-open="${id}"`, label("Watch", ` the ${g.title} video`, "", "▶")),
+      g.video && where === "modal" && !embed(g.video, g.title) && btn("btn-ghost", url(g.video), ext, label("Watch the clip", ` of ${g.title}`, "↗", "▶")),
       g.repo && btn("btn-ghost", url(g.repo), ext, label(where === "modal" ? "GitHub source" : "Source", ` code for ${g.title}`, "↗")),
       where === "card" && g.repo && g.code[0] && btn("btn-ghost btn-code", url(blob(g, g.code[0][1])), `${ext} title="Key file: ${esc(g.code[0][1])}"`, label(g.code[0][0], ` (${g.title})`, "↗")),
       where !== "card" && g.devlog?.href && btn("btn-ghost", url(g.devlog.href), ext, label(`Dev log${g.devlog.days ? ` · ${g.devlog.days} days` : ""}`, ` for ${g.title}`, "↗")),
       cv && btn("btn-ghost", url(cv.file), ext, label(`${cv.short || cv.label} (PDF)`, "", "↗"))
     ].filter(Boolean).join("");
   };
-  const originTag = g => (g.course ? `<span class="origin-tag">${esc(providerOf(g) ? `${providerOf(g)} course` : "Course project")}</span>`
-    : g.original ? `<span class="origin-tag origin-own">Original</span>` : "");
+  const originText = g => (g.course ? (providerOf(g) ? `${providerOf(g)} course` : "Course project") : g.original ? "Original" : "");
+  const originTag = g => (originText(g) ? `<span class="origin-tag${g.course ? "" : " origin-own"}">${esc(originText(g))}</span>` : "");
+  const engineSpoken = (engine, version) => {   // "Unity 6, C#" / "Unreal Engine 5.6, C++": the engine tag in words
+    const n = (String(version || versionOf(engine)).match(/\d+(?:\.\d+)?/) || [])[0];
+    const name = engine === "Unity" ? `Unity${n ? " " + Math.floor(n >= 6000 ? n / 1000 : n) : ""}` : engine === "Unreal" ? `Unreal Engine${n ? " " + n : ""}` : String(engine || "");
+    return LANG[engine] ? `${name}, ${LANG[engine]}` : name;
+  };
 
   /* ---------- featured ---------- */
   const featLCP = /^#featured$/i.test(location.hash) || (!!feat && hashFilter(location.hash) === feat.engine);   // only then is its image the first big paint
+  // headings come first in the markup (screen readers hear the title before its tags); CSS shows badges and images above them
   part("featured project", () => {
     if (!feat || !featCard) return;
     const shot = cardShot(feat);
     if (feat.accent) featCard.style.setProperty("--accent", feat.accent);
-    setText("#featuredKicker", feat.original ? "// original work" : "// featured project");
+    setText("#featuredKicker", feat.original ? "original work" : "featured project");
     featCard.innerHTML = `
-    <div class="featured-media" data-open="${esc(feat.id)}">
-      ${imgTag(shot.src, altFor(feat, shot), { sizes: SIZES.feat, lazy: false, fallback: feat.cover, extra: featLCP ? ' fetchpriority="high"' : "" })}
-      ${shot.kind ? `<span class="media-kind">${esc(shot.kind)}</span>` : ""}
-    </div>
     <div class="featured-body">
+      <h2 class="featured-title" id="featuredTitle">${esc(feat.title)}</h2>
       <div class="badge-row">
-        <span class="badge badge-star">★ Featured${feat.original ? " · Original project" : ""}</span>
+        <span class="badge badge-star">${glyph("★")}Featured${feat.original ? " · Original project" : ""}</span>
         <span class="engine-tag ${engineClass(feat.engine)}">${engineTag(feat.engine, feat.version)}</span>
         <span class="badge">${esc([feat.dim, feat.genre].filter(Boolean).join(" · "))}</span>
       </div>
-      <h2 class="featured-title">${esc(feat.title)}</h2>
       <p class="card-blurb">${esc(feat.blurb)}</p>
       ${feat.scope ? `<p class="feat-scope">${esc(feat.scope)}</p>` : ""}
-      <ul class="mini-list">${feat.features.slice(0, 4).map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+      <ul class="mini-list" role="list">${feat.features.slice(0, 4).map(f => `<li>${esc(f)}</li>`).join("")}</ul>
       <div class="modal-actions">${actions(feat, "feat")}</div>
+    </div>
+    <div class="featured-media" data-open="${esc(feat.id)}">
+      ${imgTag(shot.src, altFor(feat, shot), { sizes: SIZES.feat, lazy: false, fallback: feat.cover, extra: featLCP ? ' fetchpriority="high"' : "" })}
+      ${shot.kind ? `<span class="media-kind" aria-hidden="true">${esc(shot.kind)}</span>` : ""}
     </div>`;
   });
 
@@ -259,16 +306,17 @@
   const TECH_SKIP = /^(Unity( \d+)?|C#|C\+\+|Unreal Engine( \d+(\.\d+)?)?)$/;   // already said by the engine tag
   part("project grid", () => {
     if (!grid) return;
-    grid.innerHTML = gridGames.map(g => { const shot = cardShot(g); return `
+    // the title link is stretched over the whole card (.card-open::after); the image's tags are spoken once, right after the title
+    grid.innerHTML = gridGames.map(g => { const shot = cardShot(g), facts = [engineSpoken(g.engine, g.version), originText(g)].filter(Boolean).join(", "); return `
     <article class="card reveal"${g.accent ? ` style="--accent:${esc(g.accent)}"` : ""} data-engine="${esc(g.engine)}" data-dim="${esc(g.dim)}">
-      <a class="card-open" href="#game/${esc(g.id)}" data-open="${esc(g.id)}" aria-label="Open ${esc(g.title)} details"></a>
       <div class="card-media">
-        ${imgTag(shot.src, altFor(g, shot), { sizes: SIZES.card, fallback: g.cover })}
-        <div class="card-engine"><span class="engine-tag ${engineClass(g.engine)}">${engineTag(g.engine, g.version)}</span>${originTag(g)}</div>
-        ${shot.kind ? `<span class="media-kind">${esc(shot.kind)}</span>` : ""}
+        ${imgTag(shot.src, "", { sizes: SIZES.card, fallback: g.cover })}
+        <div class="card-engine" aria-hidden="true"><span class="engine-tag ${engineClass(g.engine)}">${engineTag(g.engine, g.version)}</span>${originTag(g)}</div>
+        ${shot.kind ? `<span class="media-kind" aria-hidden="true">${esc(shot.kind)}</span>` : ""}
       </div>
       <div class="card-body">
-        <h3 class="card-title">${esc(g.title)} <span class="card-genre">${esc(g.genre)}</span></h3>
+        <h3 class="card-title"><a class="card-open" href="#game/${esc(g.id)}" data-open="${esc(g.id)}">${esc(g.title)}</a>${g.genre ? `<span class="card-genre"><span class="vh">, </span>${esc(g.genre)}</span>` : ""}</h3>
+        ${facts || shot.kind ? `<p class="vh">${esc(facts)}${shot.kind ? `. Image: ${esc(shot.kind)}` : ""}.</p>` : ""}
         <p class="card-blurb">${esc(g.blurb)}</p>
         <div class="card-tech">${g.tech.filter(t => !TECH_SKIP.test(t)).slice(0, 4).map(t => `<span class="tech">${esc(t)}</span>`).join("")}</div>
         <div class="card-foot">${actions(g, "card")}</div>
@@ -284,15 +332,26 @@
   let activeFilter = "all";
   const here = () => location.pathname + location.search;
   const filterHash = () => (activeFilter === "all" ? "" : `#${activeFilter.toLowerCase()}`);
+  const fStatus = $("#filterStatus");
   const applyFilter = f => {
     activeFilter = f;
     chips.forEach(c => { const on = c.dataset.filter === f; c.classList.toggle("is-active", on); c.setAttribute("aria-pressed", on); });
-    if (grid) $$(".card", grid).forEach(c => c.classList.toggle("is-hidden", !(f === "all" || c.dataset.engine === f || c.dataset.dim === f)));
+    if (!grid) return;
+    const cards = $$(".card", grid);
+    cards.forEach(c => c.classList.toggle("is-hidden", !(f === "all" || c.dataset.engine === f || c.dataset.dim === f)));
+    // a polite status line tells screen readers what the filter did: "Showing 3 of 8 course projects (Unreal · C++)"
+    const chip = chips.find(c => c.dataset.filter === f), what = ($("#gamesTitle")?.textContent || "projects").toLowerCase();
+    if (fStatus) fStatus.textContent = `Showing ${cards.filter(c => !c.classList.contains("is-hidden")).length} of ${cards.length} ${what}${f !== "all" && chip ? ` (${chip.textContent.trim()})` : ""}`;
   };
   chips.forEach(chip => chip.addEventListener("click", () => { applyFilter(chip.dataset.filter); history.replaceState(null, "", here() + filterHash()); }));
-  const showFilter = f => {   // the featured game's engine starts at the featured card, everything else at the grid
+  // the featured game's engine starts at the featured card, everything else at the grid. how = "click": focus follows to the
+  // first project shown (a keyboard user's next Tab continues there); "arrive" (a shared …/#unreal link): the section takes focus
+  const showFilter = (f, how = "") => {
     applyFilter(f);
-    $(f === feat?.engine ? "#featured" : "#games")?.scrollIntoView?.();
+    const sec = $(f === feat?.engine ? "#featured" : "#games"); if (!sec?.scrollIntoView) return;
+    if (far(sec)) instantly(() => sec.scrollIntoView()); else sec.scrollIntoView();
+    if (how === "click") $(f === feat?.engine ? "#featured a[data-open]" : "#games .card:not(.is-hidden) .card-open")?.focus({ preventScroll: true });
+    else if (how === "arrive" && document.activeElement === document.body) { sec.tabIndex = -1; sec.focus({ preventScroll: true }); }
   };
 
   /* ---------- modal: its own history entry, so Back closes it ---------- */
@@ -301,16 +360,16 @@
     const shots = g.screenshots.map(s => shotOf(g, s)).filter(s => s.src), hero = shots[0] || cardShot(g), prov = providerOf(g);
     const video = g.video ? embed(g.video, g.title) : "";
     return `
-      <div class="modal-hero">${video || (hero.src ? imgTag(hero.src, altFor(g, hero), { sizes: SIZES.hero, lazy: false, fallback: g.cover, extra: ' fetchpriority="high"' }) : "")}</div>
+      <div class="modal-hero">${video || (hero.src ? imgTag(hero.src, hero === shots[0] ? "" : altFor(g, hero), { sizes: SIZES.hero, lazy: false, fallback: g.cover, extra: ' fetchpriority="high"' }) : "")}</div>
       <div class="modal-content"${g.accent ? ` style="--accent:${esc(g.accent)}"` : ""}>
-        <div>
+        <div class="modal-head">
+          <h2 id="modalTitle" tabindex="-1">${esc(g.title)}</h2>
           <div class="badge-row modal-badges">
             <span class="engine-tag ${engineClass(g.engine)}">${engineTag(g.engine, g.version)}</span>
             ${g.dim ? `<span class="badge">${esc(g.dim)}</span>` : ""}${g.genre ? `<span class="badge">${esc(g.genre)}</span>` : ""}
             ${g.original ? `<span class="badge badge-star">Original project</span>` : ""}
             ${g.course ? `<span class="badge badge-course">Course project${prov ? ` · ${esc(prov)}` : ""}</span>` : ""}
           </div>
-          <h2 id="modalTitle">${esc(g.title)}</h2>
           <p class="lead modal-lead">${esc(g.blurb)}</p>
           ${g.course ? `<p class="modal-origin">Built while following ${prov ? `${esc(prov)}'s` : "the"} <i>${esc(g.course)}</i> course.</p>` : ""}
           ${g.scope ? `<p class="modal-origin">${esc(g.scope)}</p>` : ""}
@@ -318,20 +377,20 @@
         <div class="modal-cols">
           <div>
             <h3>${builtHeading(g)}</h3>
-            <ul class="mini-list">${g.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+            <ul class="mini-list" role="list">${g.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
             ${g.codeNote ? `<p class="code-note">${esc(g.codeNote)}</p>` : ""}
           </div>
           <div>
             ${g.tech.length ? `<h3>Tech</h3><div class="card-tech">${g.tech.map(t => `<span class="tech">${esc(t)}</span>`).join("")}</div>` : ""}
             <p class="modal-fact">${g.version ? `Engine: ${esc(g.version)}` : ""}</p>
-            ${g.code.length && g.repo ? `<h3>Read the code</h3><ul class="code-links">${g.code.map(([name, path]) => `<li><a href="${url(blob(g, path))}" ${ext} title="${esc(path)}">${esc(name)} ${arrow("↗")}</a></li>`).join("")}</ul>` : ""}
+            ${g.code.length && g.repo ? `<h3>Read the code</h3><ul class="code-links" role="list">${g.code.map(([name, path]) => `<li><a href="${url(blob(g, path))}" ${ext} title="${esc(path)}">${esc(name)} ${arrow("↗")}</a></li>`).join("")}</ul>` : ""}
             <h3>Links</h3>
             <div class="modal-actions">${actions(g, "modal")}</div>
           </div>
         </div>
         ${g.deepDive.length ? `<div>
           <h3>Under the hood</h3>
-          ${g.devlog?.arc ? `<p class="devlog-arc"><a href="${url(g.devlog.href)}" ${ext}>${g.devlog.days ? `${esc(g.devlog.days)}-day dev log` : "Dev log"} ${arrow("↗")}</a> ${esc(g.devlog.arc)}</p>` : ""}
+          ${g.devlog?.arc ? `<p class="devlog-arc"><a href="${url(g.devlog.href)}" ${ext}>${g.devlog.days ? `${esc(g.devlog.days)}-day dev log` : "Dev log"} ${arrow("↗")}</a> ${esc(g.devlog.arc).replace(/→/g, `${arrow("→")}${vh(",")}`)}</p>` : ""}
           <div class="deep">${g.deepDive.map(d => `
             <div class="deep-item"><h4>${esc(d.title)}</h4><p>${esc(d.text)}</p>${d.file && g.repo ? `<a href="${url(blob(g, d.file))}" ${ext}>${esc(String(d.file).split("/").pop())} ${arrow("↗")}</a>` : ""}</div>`).join("")}
           </div>
@@ -339,12 +398,13 @@
         <div>
           <h3>Images</h3>
           ${g.shotsNote && shots.length ? `<p class="shots-note">${esc(g.shotsNote)}</p>` : ""}
-          ${shots.length ? `<div class="shots">${shots.map((s, i) => `<a href="${url(s.src)}" ${ext}>${imgTag(s.src, altFor(g, s, i + 1), { sizes: SIZES.shot })}</a>`).join("")}</div>`
+          ${shots.length ? `<div class="shots">${shots.map((s, i) => `<a href="${url(s.src)}" ${ext}>${imgTag(s.src, altFor(g, s, i + 1), { sizes: SIZES.shot })}${vh(NEW_TAB)}</a>`).join("")}</div>`
             : `<p class="shots-empty">Gameplay captures coming soon.</p>`}
         </div>
       </div>`;
   };
   let openId = null, lastFocus = null, pushed = false, backPending = false;
+  const behind = () => [$(".skip"), nav, $("main"), $(".footer")].filter(Boolean);   // made inert while the dialog is open
   const open = (id, push = true) => {
     const g = byId(id); if (!g || !modal || !mbody) return false;
     if (openId !== id) mbody.innerHTML = modalHTML(g);
@@ -352,10 +412,12 @@
       lastFocus = document.activeElement;
       modal.hidden = false;
       document.documentElement.style.overflow = "hidden";   // lock the root: html's overflow-x: clip means body's overflow would not reach the viewport
+      behind().forEach(el => el.setAttribute("inert", ""));
     }
     openId = id;
     document.title = P.name ? `${g.title} — ${P.name}` : g.title;
-    $(".modal-close", modal)?.focus();
+    // focus the title, not ✕: the dialog is read from the top, and Space scrolls it instead of closing it
+    ($("#modalTitle", modal) || $(".modal-close", modal))?.focus();
     if (!push) pushed = false;
     else if (location.hash !== `#game/${id}`) { history.pushState({ modal: id }, "", `${here()}#game/${id}`); pushed = true; }
     heroFx();
@@ -363,10 +425,15 @@
   };
   const hideModal = () => {
     if (!isOpen()) return;
+    const id = openId;
+    behind().forEach(el => el.removeAttribute("inert"));
     modal.hidden = true; mbody.innerHTML = ""; openId = null; pushed = false;
     document.documentElement.style.overflow = "";
     document.title = baseTitle;
-    lastFocus?.focus?.({ preventScroll: true });
+    // back to the opener; a project opened from a shared link (or Back/Forward) has none, so focus goes to its own card
+    if (lastFocus && lastFocus !== document.body && lastFocus.isConnected && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    else $$("a[data-open]").find(a => a.dataset.open === id && !a.closest(".is-hidden"))?.focus();
+    lastFocus = null;
     heroFx();
   };
   const close = () => {   // ✕, Esc, backdrop: undo our own history entry, or rewrite the URL back to the filtered view
@@ -384,16 +451,28 @@
     if (f) (quiet ? applyFilter : showFilter)(f);   // coming back from a modal re-applies the filter without jumping
   };
   addEventListener("hashchange", route);
+  const focusHeading = sec => { const h = sec && $("h2", sec); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // Ctrl/Cmd/Shift-click keeps opening new tabs
     const t = e.target.closest?.("[data-open]");
     if (t && open(t.dataset.open)) { e.preventDefault(); return; }
     const fl = e.target.closest?.('a[href^="#"]'), f = fl && hashFilter(fl.getAttribute("href"));   // #unity / #unreal links work on every click
-    if (f) { e.preventDefault(); showFilter(f); history.replaceState(null, "", here() + filterHash()); return; }
+    if (f) { e.preventDefault(); showFilter(f, "click"); history.replaceState(null, "", here() + filterHash()); return; }
+    if (fl?.matches(".art-skip")) {   // past the gallery in one cut (no fast-forward sweep), and on into the next section
+      const next = document.getElementById(fl.getAttribute("href").slice(1));
+      if (next) { e.preventDefault(); instantly(() => next.scrollIntoView()); focusHeading(next); return; }
+    }
+    if (fl && fl.getAttribute("href").length > 1) {   // any other far in-page jump (nav, brand) is instant too; near ones still glide
+      const to = document.getElementById(fl.getAttribute("href").slice(1));
+      if (to && far(to)) { root.style.scrollBehavior = "auto"; setTimeout(() => { root.style.scrollBehavior = ""; }, 0); }
+    }
     if (e.target.closest?.("[data-close]")) close();
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && links?.classList.contains("is-open")) { setMenu(false); toggle?.focus(); }
+    if (e.key === "Escape" && menuOpen()) {   // Esc closes the menu; focus goes back to ☰ only if it was in the menu
+      const inMenu = links.contains(document.activeElement) || document.activeElement === toggle;
+      setMenu(false); if (inMenu) toggle?.focus();
+    }
     if (!isOpen()) return;
     if (e.key === "Escape") close();
     if (e.key === "Tab") {   // focus trap
@@ -419,15 +498,17 @@
   part("3D art", () => {
     const track = $("#artTrack"); if (!track) return;
     track.style.setProperty("--n", art.length);   // the unpinned grid has one column per piece
+    // the link's name is the image's alt: title, what the picture shows, then "full-size image (new tab)"
     track.insertAdjacentHTML("beforeend", art.map((a, i) => `
     <figure class="art" style="--i:${i}">
-      ${a.image ? `<a href="${url(a.full || a.image)}" ${ext} aria-label="Open ${esc(a.title)} full size">${imgTag(a.image, a.title)}</a>` : artSVG(i) + `<span class="placeholder-note">render coming soon</span>`}
-      <figcaption><span class="art-no">${String(i + 1).padStart(2, "0")}</span><b>${esc(a.title)}</b><span>${esc(a.note)}</span></figcaption>
+      ${a.image ? `<a href="${url(a.full || a.image)}" ${ext}>${imgTag(a.image, a.alt ? `${a.title}: ${a.alt}` : a.title, { sizes: SIZES.art })}${vh(`, full-size image${NEW_TAB}`)}</a>` : artSVG(i) + `<span class="placeholder-note">render coming soon</span>`}
+      <figcaption><span class="art-no" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><b>${esc(a.title)}</b><span>${esc(a.note)}</span></figcaption>
     </figure>`).join(""));
-    // the pinned track clips its later cards, so start their downloads once the section is near
+    // the pinned track clips its later cards, so start their downloads once the section is near;
+    // the phone strip (not pinned) keeps native lazy loading, so cards nobody swipes to are never fetched
     const imgs = $$("img", track), sec = $("#art");
     if (imgs.length && sec && typeof IntersectionObserver !== "undefined") {
-      const aio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { imgs.forEach(i => i.setAttribute("loading", "eager")); aio.disconnect(); } }, { rootMargin: "100% 0px" });
+      const aio = new IntersectionObserver(es => { if (pinned && es.some(e => e.isIntersecting)) { imgs.forEach(i => i.setAttribute("loading", "eager")); aio.disconnect(); } }, { rootMargin: "100% 0px" });
       aio.observe(sec);
     }
   });
@@ -438,11 +519,11 @@
     if (!Array.isArray(i)) return esc(i);
     const [name, href = ""] = i, id = (String(href).match(/^#game\/([\w-]+)/) || [])[1];
     if (id && !byId(id)) { warn(`skill "${name}" links to #game/${id}, but no game has that id`); return esc(name); }
-    return `<a href="${url(href)}"${id ? ` data-open="${esc(id)}"` : ""} title="See the project">${esc(name)}</a>`;
+    return `<a href="${url(href)}"${id ? ` data-open="${esc(id)}"` : ""}>${esc(name)}${id ? vh(` (${byId(id).title})`) : ""}</a>`;   // says which project it opens
   };
   part("skills", () => {
     const sg = $("#skillGrid"); if (!sg) return;
-    sg.innerHTML = skills.map(s => `<div class="skill reveal"><h3>${esc(s.group)}</h3><ul>${list(s.items).map((i, k) => `<li style="--i:${k}"${Array.isArray(i) ? ' class="has-link"' : ""}>${skillItem(i)}</li>`).join("")}</ul></div>`).join("");
+    sg.innerHTML = skills.map(s => `<div class="skill reveal"><h3>${esc(s.group)}</h3><ul role="list">${list(s.items).map((i, k) => `<li style="--i:${k}"${Array.isArray(i) ? ' class="has-link"' : ""}>${skillItem(i)}</li>`).join("")}</ul></div>`).join("");
   });
   part("learning journey", () => {
     const tlEl = $("#timeline"); if (!tlEl) return;
@@ -451,8 +532,8 @@
       const done = c.status === "Completed";
       return `
     <li class="tl reveal ${done ? "" : "is-progress"}">
-      <span class="status">${done ? "✓ COMPLETED" : "◔ " + esc(String(c.status || "").toUpperCase())}</span>
       <h3>${esc(c.title)}</h3>
+      <span class="status">${done ? `${glyph("✓")}COMPLETED` : `${glyph("◔")}${esc(String(c.status || "").toUpperCase())}`}</span>
       <p>${esc(c.org)}${built.length ? " · Built: " + built.join(", ") : ""}</p>
     </li>`; }).join("");
   });
@@ -482,14 +563,15 @@
     tool: '<path d="M20 4a6 6 0 00-5.6 8.1L4 22.5 9.5 28l10.4-10.4A6 6 0 0028 12l-4 4-4-1-1-4 4-4a6 6 0 00-3-3z"/>'
   };
   const ACH_LABEL = { gold: "Achievement unlocked", silver: "Achievement unlocked", event: "Took part", lead: "Leadership" };
+  const lab = a => a.label || ACH_LABEL[a.tier] || "Achievement";   // shown above the title (CSS order), read after it; skipped when it repeats the title
   part("achievements", () => {
     const ag = $("#achGrid"); if (!ag) return;
     ag.innerHTML = achievements.map((a, i) => `
     <article class="ach reveal tier-${esc(a.tier)}" style="--i:${i}">
-      <div class="ach-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[a.icon] || ICON.trophy}</svg>${a.times ? `<span class="ach-x">×${esc(a.times)}</span>` : ""}</div>
+      <div class="ach-icon" aria-hidden="true"><svg viewBox="0 0 32 32">${ICON[a.icon] || ICON.trophy}</svg>${a.times ? `<span class="ach-x">×${esc(a.times)}</span>` : ""}</div>
       <div class="ach-body">
-        <span class="ach-label">${esc(a.label || ACH_LABEL[a.tier] || "Achievement")}</span>
         <h3>${esc(a.title)}</h3>
+        ${lab(a) !== a.title ? `<span class="ach-label">${esc(lab(a))}</span>` : ""}
         <p>${esc(a.detail)}</p>
       </div>
       ${a.when ? `<span class="ach-when">${esc(a.when)}</span>` : ""}
@@ -512,8 +594,8 @@
       ${r.bestFor ? `<p class="build-best">${esc(r.bestFor)}</p>` : ""}
       <p class="build-lead">${esc(fill(r.lead))}</p>
       <div class="build-actions">
-        <a class="btn btn-primary btn-sm" href="${url(r.file)}" ${ext}>${label(`View ${r.short || "CV"} (PDF)`, "", "↗")}</a>
-        <a class="btn btn-ghost btn-sm" href="${url(r.file)}" download>${label("⤓ Download", ` the ${r.short || "CV"} (PDF)`)}</a>
+        <a class="btn btn-primary btn-sm" href="${url(r.file)}" ${ext}>${label(`View ${r.short || "CV"} (PDF${r.size ? `, ${r.size}` : ""})`, "", "↗")}</a>
+        <a class="btn btn-ghost btn-sm" href="${url(r.file)}" download>${label("Download", ` the ${r.short || "CV"} (PDF)`, "", "⤓")}</a>
       </div>
     </article>`).join("");
   });
@@ -557,7 +639,7 @@
       if (reduce) return;
       $$("dd[data-count]", statsEl).forEach(dd => {
         const n = +dd.dataset.count, suf = dd.dataset.suffix || "", t0 = performance.now();
-        const step = t => { const k = clamp((t - t0) / 1100); dd.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };
+        const step = t => { const k = reduce ? 1 : clamp((t - t0) / 1100); dd.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };   // the switch mid-count jumps to the total
         requestAnimationFrame(step);
       });
     }, { threshold: .6 });
@@ -577,11 +659,16 @@
   const bgWords = $$(".bgword");
   const ART_SPEED = 1.6;   // px of sideways gallery travel per px of vertical scroll
   const TL_NODE = 24;      // px from a quest-log item's top to its node (.tl::before top: 22px)
-  let pinned = false, travel = 0, lastY = scrollY, runStop = 0, raf = 0, xpW = 0, runW = 0, cardGeo = [], tlTops = [];
+  let travel = 0, lastY = scrollY, runStop = 0, raf = 0, xpW = 0, runW = 0, cardGeo = [], tlTops = [], heroSpare = 0;
 
   const layout = () => {   // measurements that only change on resize, font load or layout: cached for frame()
     xpW = xp ? xp.clientWidth : innerWidth; runW = runner ? runner.offsetWidth : 0;
     tlTops = tlItems.map(li => li.offsetTop + TL_NODE);
+    // how far the hero's content runs below the first screen (zoomed in, or a phone): the fade waits until it has all been on screen
+    heroSpare = heroIn ? Math.max(0, docTop(heroIn) + heroIn.offsetHeight - innerHeight) : 0;
+    // phones and touch screens skip the per-frame image parallax and sliding words: less work per frame, nothing lost
+    const wasLite = lite; lite = !canHover || innerWidth < 760;
+    if (lite && !wasLite) { [featImg, ...pImgs].forEach(i => i?.style.removeProperty("--py")); bgWords.forEach(w => { w.style.transform = ""; }); }
     pinned = !reduce && !!(pin && track && artSec) && innerWidth >= 760 && innerHeight >= 520;   // 760 = the CSS breakpoint where the art row becomes a phone strip
     artSec?.classList.toggle("is-pinned", pinned);
     if (!pinned) {
@@ -601,54 +688,56 @@
     const dy = y - lastY; lastY = y;
     const p = max > 0 ? clamp(y / max) : 0;
     const fr = !reduce && featSec ? featSec.getBoundingClientRect() : null;
-    const mr = fr && featMedia ? featMedia.getBoundingClientRect() : null;
-    const imgRects = reduce ? [] : pImgs.map(img => img.parentElement.getBoundingClientRect());
-    const wordRects = reduce ? [] : bgWords.map(w => w.parentElement.getBoundingClientRect());
+    const mr = fr && featMedia && !lite ? featMedia.getBoundingClientRect() : null;
+    const imgRects = reduce || lite ? [] : pImgs.map(img => img.parentElement.getBoundingClientRect());
+    const wordRects = reduce || lite ? [] : bgWords.map(w => w.parentElement.getBoundingClientRect());
     const pr = pinned ? pin.getBoundingClientRect() : null;
     const tr = !reduce && tl ? tl.getBoundingClientRect() : null;
     // ---- write
     nav?.classList.toggle("is-scrolled", y > 30);
-    if (xpFill) xpFill.style.transform = `scaleX(${p.toFixed(4)})`;
-    if (runner) runner.style.transform = `translate3d(${(p * (xpW - runW)).toFixed(1)}px, 0, 0)`;
+    if (xpFill) xpFill.style.transform = `scaleX(${p.toFixed(4)})`;   // the progress bar is the one thing that moves under reduced motion
     xp?.classList.toggle("is-done", p > .995);
+    if (reduce) return;   // every effect below is off under reduced motion: add new scroll effects below this line
+    if (runner) runner.style.transform = `translate3d(${(p * (xpW - runW)).toFixed(1)}px, 0, 0)`;
     if (dy && runner) {
       runner.classList.add("is-running"); runner.classList.toggle("is-back", dy < 0);
       clearTimeout(runStop); runStop = setTimeout(() => runner.classList.remove("is-running"), 160);
     }
-    if (reduce) return;
-    if (dy) { warpTarget = clamp(dy / 50, -1, 1); lastScrollAt = performance.now(); }
+    if (dy) { warpTarget = clamp(dy / 200, -.4, .4); lastScrollAt = performance.now(); }   // a gentle stretch, capped well below full warp
 
-    if (heroIn && y < vh * 1.3) {   // hero drifts up and fades; once invisible its links can't be clicked or focused
-      const h = clamp(y / vh);
-      heroIn.style.transform = `translate3d(0, ${(y * .38).toFixed(1)}px, 0) scale(${(1 - h * .08).toFixed(4)})`;
-      heroIn.style.opacity = (1 - h * 1.25).toFixed(3);
-      heroIn.style.visibility = h >= .8 ? "hidden" : "";
+    // the hero drifts and fades once its last line has been on screen (heroSpare), so a tall zoomed or phone hero is read
+    // in full first. It stays in the accessibility tree: faded links only stop taking clicks, and focusing one brings it back
+    if (heroIn && y < heroSpare + vh * 1.3) {
+      const s = Math.max(0, y - heroSpare), h = clamp(s / vh);
+      heroIn.style.transform = s ? `translate3d(0, ${(s * .38).toFixed(1)}px, 0)` : "";
+      heroIn.style.opacity = s ? (1 - h * 1.25).toFixed(3) : "";
+      heroIn.style.pointerEvents = h >= .6 ? "none" : "";
     }
     if (fr && featCard) {   // featured card tilts up into place, fully settled by the time its top reaches mid-screen
       const k = clamp(1 - (fr.top - vh * .45) / (vh * .5));
       if (k < 1) {
-        featCard.style.transform = `perspective(1400px) rotateX(${((1 - k) * 12).toFixed(2)}deg) scale(${(.94 + .06 * k).toFixed(4)})`;
+        featCard.style.transform = `perspective(1400px) rotateX(${((1 - k) * 6).toFixed(2)}deg) scale(${(.97 + .03 * k).toFixed(4)})`;
         featCard.style.opacity = (.55 + .45 * k).toFixed(3);
       } else if (featCard.style.transform) { featCard.style.transform = ""; featCard.style.opacity = ""; }
       // the image drifts by its own position, so the 1.14 overscan always covers the box
       if (featImg && mr) featImg.style.setProperty("--py", `${(((mr.top + mr.height / 2) - vh / 2) / vh * -mr.height * .12).toFixed(1)}px`);
     }
-    pImgs.forEach((img, i) => {   // card images drift against the scroll
+    if (!lite) pImgs.forEach((img, i) => {   // card images drift against the scroll
       const r = imgRects[i]; if (r.bottom < 0 || r.top > vh) return;
       img.style.setProperty("--py", `${(((r.top + r.height / 2) - vh / 2) / vh * -r.height * .14).toFixed(1)}px`);
     });
-    bgWords.forEach((w, i) => {   // giant outline words slide sideways
+    if (!lite) bgWords.forEach((w, i) => {   // giant outline words slide sideways (gently: about a tenth of the screen per screen scrolled)
       const r = wordRects[i]; if (r.bottom < -300 || r.top > vh + 300) return;
-      w.style.transform = `translate3d(${(((r.top - vh / 2) / vh) * 26).toFixed(2)}vw, 0, 0)`;
+      w.style.transform = `translate3d(${(((r.top - vh / 2) / vh) * 10).toFixed(2)}vw, 0, 0)`;
     });
-    if (pinned && travel > 0) {   // 3D art: vertical scroll drives a sideways gallery
+    if (pinned && travel > 0) {   // 3D art: vertical scroll drives a sideways gallery; the swing is kept small (±8°, 95%, 16 px)
       const k = clamp(-pr.top / (travel / ART_SPEED)), x = k * travel;
       track.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
       artCards.forEach((c, i) => {
         const d = (cardGeo[i] - x - vw / 2) / vw;
-        c.style.setProperty("--ry", `${(-d * 22).toFixed(2)}deg`);
-        c.style.setProperty("--sc", (1 - Math.min(.14, Math.abs(d) * .16)).toFixed(3));
-        c.style.setProperty("--lift", `${(Math.abs(d) * 30).toFixed(1)}px`);
+        c.style.setProperty("--ry", `${clamp(-d * 8, -8, 8).toFixed(2)}deg`);
+        c.style.setProperty("--sc", (1 - Math.min(.05, Math.abs(d) * .06)).toFixed(3));
+        c.style.setProperty("--lift", `${Math.min(16, Math.abs(d) * 14).toFixed(1)}px`);
       });
     }
     if (tr) {   // quest log: the line fills and each node lights as you pass it
@@ -662,23 +751,30 @@
   addEventListener("scroll", kick, { passive: true });
   let resizeRaf = 0;
   addEventListener("resize", () => {   // one throttled resize path for the starfield and the engine
-    if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; if (sizeStars() && reduce) paint(0, 0); layout(); kick(); });
+    if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; if (sizeStars() && (reduce || saveData)) paint(0, 0); layout(); kick(); });
   });
   addEventListener("load", () => { layout(); kick(); });
   document.fonts?.ready?.then(() => { layout(); kick(); });
 
-  // keyboard focus inside the pinned gallery scrolls the page until that card is in view
+  // keyboard focus inside the pinned gallery scrolls the page (in one step) until that card is in view
   track?.addEventListener("focusin", e => {
     const i = artCards.indexOf(e.target.closest?.(".art")); if (!pinned || !travel || i < 0) return;
     const top = pin.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + clamp(cardGeo[i] - innerWidth / 2, 0, travel) / ART_SPEED });
+    instantly(() => scrollTo({ top: top + clamp(cardGeo[i] - innerWidth / 2, 0, travel) / ART_SPEED }));
+  });
+  // Tab or Shift+Tab into a faded hero scrolls it back into full view, so focus never lands on a see-through link
+  heroIn?.addEventListener("focusin", e => {
+    if (reduce || scrollY <= heroSpare + innerHeight * .3) return;
+    instantly(() => scrollTo({ top: Math.max(0, Math.min(heroSpare, docTop(e.target) - 96)) }));
   });
 
   /* ---------- reduced motion can change while the page is open ---------- */
   const onReduce = () => {
-    reduce = reduceMQ.matches;
+    reduce = reduceMQ.matches || calm;
+    syncMotion();
     if (reduce) {   // drop every scroll-driven style so the page settles into its static layout
-      if (heroIn) { heroIn.style.transform = ""; heroIn.style.opacity = ""; heroIn.style.visibility = ""; }
+      if (heroIn) { heroIn.style.transform = ""; heroIn.style.opacity = ""; heroIn.style.pointerEvents = ""; }
+      if (runner) { runner.style.transform = ""; runner.classList.remove("is-running", "is-back"); }
       if (featCard) { featCard.style.transform = ""; featCard.style.opacity = ""; }
       [featImg, ...pImgs].forEach(i => i?.style.removeProperty("--py"));
       bgWords.forEach(w => { w.style.transform = ""; });
@@ -686,21 +782,27 @@
       if (grid) $$(".card", grid).forEach(c => { c.style.transform = ""; });
       mx = my = warp = warpTarget = 0;
       stopTyper(); if (typer) typer.textContent = words[0];
+      tw = 0; ti = words[0].length; tdel = true;   // a later restart begins from the first word
       paint(0, 0);
     }
     layout(); kick(); heroFx();
   };
   if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", onReduce); else reduceMQ.addListener?.(onReduce);
+  motionBtn?.addEventListener("click", () => {   // the page's own switch: remembered on this device, applied through the same path
+    calm = !calm; store.set("motion", calm ? "reduce" : "");
+    onReduce();
+  });
 
   /* ---------- start ---------- */
-  if (reduce) paint(0, 0);
+  if (reduce || saveData) paint(0, 0);
   layout(); frame();
   let userMoved = false;
   ["wheel", "touchstart", "keydown"].forEach(t => addEventListener(t, () => { userMoved = true; }, { once: true, passive: true }));
   const f0 = hashFilter(location.hash);
   if (f0) {   // filter right away; scroll once the fonts have settled the layout, unless the visitor has already moved
     applyFilter(f0);
-    (document.fonts?.ready || Promise.resolve()).then(() => { if (!userMoved && scrollY < 50) showFilter(f0); });
+    (document.fonts?.ready || Promise.resolve()).then(() => { if (!userMoved && scrollY < 50) showFilter(f0, "arrive"); });
   } else route();
   heroFx();
+  window.portfolioReady = games.length > 0;   // index.html shows the plain-HTML essentials when this is missing or false
 })();
