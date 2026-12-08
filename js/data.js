@@ -8,20 +8,30 @@ const PROFILE = {
   handle: "RaunakProjectRepose",
   role: "Game Developer",
   tagline: "Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.",
-  location: "",                          // e.g. "India · Open to remote"
+  location: "Gurugram, India · On-site in Delhi NCR or relocating (India & abroad)",
   available: true,                       // shows the "Open to opportunities" badge
+  availability: "Available from June 2027", // shown in the hero badge and the contact section
   email: "",                             // e.g. "you@example.com" (leave empty to hide)
   links: {
     github: "https://github.com/RaunakProjectRepose",
-    linkedin: "",                        // e.g. "https://www.linkedin.com/in/you"
+    linkedin: "https://www.linkedin.com/in/raunak-80b45734a",
     itch: "",                            // e.g. "https://you.itch.io"
     artstation: "",                      // e.g. "https://www.artstation.com/you"
     youtube: ""
   },
-  resume: "",                            // e.g. "assets/resume/Raunak_Resume.pdf"
+  /* Résumés: one card per "build" in the Résumé section. */
+  resume: [
+    { engine: "Unity", label: "Unity build", role: "Gameplay Programmer · Unity (C#)",
+      lead: "Opens with Project Wanderer, my original Unity 6 survival-crafting game, then five Unity and four Unreal Engine 5 C++ course projects.",
+      file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" },
+    { engine: "Unreal", label: "Unreal build", role: "Gameplay Programmer · Unreal Engine 5 (C++)",
+      lead: "Opens with the UE5 C++ work: a pawn class hierarchy, GameMode and GameInstance flow, and Behavior Tree AI, then Project Wanderer.",
+      file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf" }
+  ],
   about: [
     "I'm a game developer who loves turning mechanics into moments. I've shipped nine projects across Unity and Unreal Engine 5, from 2D platformers and arcade shooters to a first-person arena shooter, a procedural endless runner and a systems-heavy survival game.",
-    "My focus is gameplay programming: player controllers, enemy AI, combat, procedural generation, save systems and UI. I also model and texture my own assets in Blender, so I can take an idea from blockout to playable."
+    "My focus is gameplay programming: player controllers, enemy AI, combat, procedural generation, save systems and UI. I also model and texture my own assets in Blender, so I can take an idea from blockout to playable.",
+    "I study Computer Science & Engineering (Data Science) at Amity University Uttar Pradesh, graduating in 2027, and I have won 1st place at Construct-a-thon, the university's game development competition, three years running."
   ]
 };
 
@@ -237,6 +247,16 @@ const ART = [
   { title: "Treasure Props",    note: "Blender · Procedural materials & wear",   image: "assets/art/props-card.jpg",   full: "assets/art/props.jpg" },
   { title: "Stone Golem",       note: "Blender · Character & shading",           image: "assets/art/golem-card.jpg",   full: "assets/art/golem.jpg" },
   { title: "Late-Night Dev Desk", note: "Blender · Cycles lighting & set dressing", image: "assets/art/desk-card.jpg",  full: "assets/art/desk.jpg" }
+];
+
+/* Achievements, shown as "achievement unlocked" cards. icon: trophy | medal | pad | bolt | flag | tool */
+const ACHIEVEMENTS = [
+  { icon: "trophy", tier: "gold", times: 3, title: "1st Place · Construct-a-thon", detail: "University game development competition, won three years in a row.", when: "2024 · 2025 · 2026" },
+  { icon: "medal", tier: "silver", title: "2nd Place · Script to Console", detail: "Team game development competition.", when: "Feb 2025" },
+  { icon: "pad", tier: "event", title: "Techkriti 2026 · IIT Kanpur", detail: "Competed in the tech festival's game development event.", when: "2026" },
+  { icon: "bolt", tier: "event", title: "Hackathons", detail: "Smart India Hackathon 2025, CyberCup 5.0 and Pixel Rush (Microsoft Tech Community).", when: "" },
+  { icon: "flag", tier: "lead", title: "Leadership", detail: "Finance Head, AMIMUN 2026 · Student Advisor, AMIMUN 2027 · Class Representative for two years.", when: "" },
+  { icon: "tool", tier: "event", title: "Game Development Workshop · IIT Delhi", detail: "Attended the hands-on workshop.", when: "" }
 ];
 
 const SKILLS = [

@@ -22,12 +22,27 @@
     <nav class="nav-links" id="navLinks">
       <a href="#games">Games</a>
       <a href="#art">3D Art</a>
+      <a href="#achievements">Achievements</a>
       <a href="#skills">Skills</a>
-      <a href="#journey">Journey</a>
       <a href="#about">About</a>
+      <a href="#resume">Résumé</a>
       <a href="#contact" class="nav-cta">Contact</a>
     </nav>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <div class="xp" aria-hidden="true">
+      <div class="xp-fill"></div>
+      <div class="xp-runner"><svg viewBox="0 0 14 15" shape-rendering="crispEdges">
+        <rect x="4" y="0" width="6" height="2" fill="#ff3d8b"/><rect x="10" y="1" width="2" height="1" fill="#ff3d8b"/>
+        <rect x="4" y="2" width="6" height="3" fill="#f4c79a"/><rect x="8" y="3" width="1" height="1" fill="#07080d"/>
+        <rect x="3" y="5" width="7" height="4" fill="#3df0ff"/><rect x="3" y="9" width="7" height="1" fill="#8b6cff"/>
+        <g class="fa"><rect x="10" y="6" width="2" height="1" fill="#f4c79a"/><rect x="1" y="5" width="2" height="2" fill="#f4c79a"/>
+          <rect x="3" y="10" width="2" height="3" fill="#e8ecf7"/><rect x="7" y="10" width="2" height="2" fill="#e8ecf7"/><rect x="8" y="12" width="3" height="1" fill="#e8ecf7"/>
+          <rect x="1" y="13" width="4" height="1" fill="#2a2f45"/><rect x="9" y="13" width="3" height="1" fill="#2a2f45"/></g>
+        <g class="fb"><rect x="10" y="5" width="2" height="2" fill="#f4c79a"/><rect x="2" y="7" width="1" height="2" fill="#f4c79a"/>
+          <rect x="5" y="10" width="3" height="3" fill="#e8ecf7"/><rect x="5" y="13" width="4" height="1" fill="#2a2f45"/></g>
+      </svg></div>
+      <div class="xp-flag"><svg viewBox="0 0 10 14" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="14" fill="#e8ecf7"/><rect x="2" y="0" width="7" height="5" fill="#7dffb3"/><rect x="4" y="1" width="2" height="2" fill="#07080d"/></svg></div>
+    </div>
   </header>
 
   <main id="top">
@@ -35,7 +50,7 @@
     <section class="hero">
       <canvas id="starfield" aria-hidden="true"></canvas>
       <div class="hero-inner">
-        <p class="eyebrow" id="availBadge"><span class="pulse"></span>Open to opportunities</p>
+        <p class="eyebrow" id="availBadge"><span class="pulse"></span><span id="availText">Open to opportunities</span></p>
         <h1 class="hero-title">
           <span class="hero-hi">Hi, I'm <span data-bind="name">Raunak</span>.</span>
           <span class="hero-role">I build <span class="grad" id="typer">games</span><span class="caret">_</span></span>
@@ -43,12 +58,13 @@
         <p class="hero-sub" data-bind="tagline"></p>
         <div class="hero-actions">
           <a href="#games" class="btn btn-primary">Play through my work</a>
+          <a href="#resume" class="btn btn-ghost">Résumé ⤓</a>
           <a href="#" class="btn btn-ghost" id="heroGithub" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
         <dl class="stats">
-          <div><dt id="statGames">9</dt><dd>Games built</dd></div>
-          <div><dt>2</dt><dd>Engines</dd></div>
-          <div><dt>4</dt><dd>Courses completed</dd></div>
+          <div><dt id="statGames" data-count="9">9</dt><dd>Games built</dd></div>
+          <div><dt data-count="3" data-suffix="×">3×</dt><dd>1st place, game-dev comp</dd></div>
+          <div><dt data-count="4">4</dt><dd>Courses completed</dd></div>
           <div><dt>C# · C++</dt><dd>Languages</dd></div>
         </dl>
       </div>
@@ -62,7 +78,7 @@
 
     <!-- GAMES -->
     <section class="section" id="games">
-      <div class="section-head">
+      <div class="section-head" data-word="PLAY">
         <p class="kicker">// projects</p>
         <h2>Games</h2>
         <p class="lead">Every project is on GitHub with full source. Click a card for systems, tech and media.</p>
@@ -78,18 +94,34 @@
     </section>
 
     <!-- ART -->
-    <section class="section" id="art">
-      <div class="section-head">
-        <p class="kicker">// blender</p>
-        <h2>3D Art</h2>
-        <p class="lead">Modelling, materials and lighting in Blender.</p>
+    <section class="section art-section" id="art">
+      <div class="art-pin" id="artPin">
+        <div class="art-sticky">
+          <div class="art-track" id="artTrack">
+            <div class="section-head art-head">
+              <p class="kicker">// blender</p>
+              <h2>3D Art</h2>
+              <p class="lead">Modelling, materials and lighting in Blender. Every scene here is built in code and rendered in Cycles.</p>
+              <p class="art-hint" aria-hidden="true">keep scrolling <span>→</span></p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="art-grid" id="artGrid"></div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="section" id="achievements">
+      <div class="section-head" data-word="UNLOCKED">
+        <p class="kicker">// achievements unlocked</p>
+        <h2>Achievements</h2>
+        <p class="lead">Competitions, events and leadership.</p>
+      </div>
+      <div class="ach-grid" id="achGrid"></div>
     </section>
 
     <!-- SKILLS -->
     <section class="section" id="skills">
-      <div class="section-head">
+      <div class="section-head" data-word="TOOLKIT">
         <p class="kicker">// toolkit</p>
         <h2>Skills</h2>
       </div>
@@ -98,7 +130,7 @@
 
     <!-- JOURNEY -->
     <section class="section" id="journey">
-      <div class="section-head">
+      <div class="section-head" data-word="QUEST LOG">
         <p class="kicker">// training</p>
         <h2>Learning Journey</h2>
         <p class="lead">Structured courses, each finished with playable projects.</p>
@@ -120,12 +152,23 @@
       </div>
     </section>
 
+    <!-- RESUME -->
+    <section class="section" id="resume">
+      <div class="section-head center" data-word="SELECT">
+        <p class="kicker">// choose your build</p>
+        <h2>Résumé</h2>
+        <p class="lead">The same one-page CV in two builds, ordered for the engine you hire for.</p>
+      </div>
+      <div class="builds" id="builds"></div>
+    </section>
+
     <!-- CONTACT -->
     <section class="section" id="contact">
       <div class="contact">
-        <p class="kicker">// press start</p>
+        <p class="kicker press">▶ PRESS START</p>
         <h2>Let's make something playable.</h2>
         <p class="lead">Open to junior gameplay programming roles, game jams and collaborations.</p>
+        <p class="contact-meta" id="contactMeta"></p>
         <div class="contact-links" id="contactLinks"></div>
       </div>
     </section>
