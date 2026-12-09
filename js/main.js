@@ -2,13 +2,16 @@
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // no-break spaces where a line break reads badly: "·" never starts a line, and "June 2027" or "49 KB" never split
+  const MONTH_YEAR = /\b(Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)([a-z]*) (\d{4})\b/g;
+  const tidy = (s = "") => String(s).replace(/ ·/g, " ·").replace(MONTH_YEAR, "$1$2 $3").replace(/(\d) (KB|MB)\b/g, "$1 $2");
+  const esc = (s = "") => tidy(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (u = "") => (/^\s*[a-z][\w+.-]*:/i.test(u) && !/^\s*(https?|mailto):/i.test(u) ? "#" : String(u));   // http(s), mailto and relative links only
   const url = u => esc(safeUrl(u));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const list = v => (Array.isArray(v) ? v : v ? [v] : []);
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const setText = (sel, t) => { const el = $(sel); if (el) el.textContent = t; return el; };
+  const setText = (sel, t) => { const el = $(sel); if (el) el.textContent = tidy(t); return el; };
   // each section renders inside part(): one bad entry in data.js logs an error instead of blanking everything below it
   const part = (name, fn) => { try { fn(); } catch (e) { console.error(`[portfolio] the ${name} section failed to render:`, e); } };
   const warn = msg => console.warn(`[portfolio] data.js: ${msg}`);
@@ -77,17 +80,18 @@
   const fill = t => String(t ?? "").replace(/\{(games|courseGames)\}/g, (m, k) => word(k === "games" ? games.length : courseGames.length));   // counts in data.js prose
 
   /* ---------- images: small WebP copies (tools/make-thumbs.py) in cards and modals, originals for full size ---------- */
-  const THUMB_W = [640, 720, 960, 1280];   // the widths tools/make-thumbs.py writes
+  const THUMB_W = [640, 720, 960, 1280], BIG_W = 1920;   // the widths tools/make-thumbs.py writes (BIG_W only from sources at least that wide)
   // `sizes` follow the CSS layout: one card column up to 760 px, two up to 1083 px, three at the 1200 px max width;
-  // the featured image stacks at 900 px (see css/style.css RESPONSIVE).
-  const SIZES = { card: "(max-width: 760px) 100vw, (max-width: 1083px) 50vw, 380px", feat: "(max-width: 900px) 100vw, 710px",
+  // the featured banner spans the content width (the page minus its gutters, at most 1120 px).
+  const SIZES = { card: "(max-width: 760px) 100vw, (max-width: 1083px) 50vw, 380px", feat: "(max-width: 1200px) 92vw, 1120px",
                   // the modal is full-width up to 520 px and has 20 px padding above that; its image grid is one column up to ~400 px
                   hero: "(max-width: 520px) 100vw, (max-width: 1000px) calc(100vw - 40px), 960px", shot: "(max-width: 400px) calc(100vw - 40px), (max-width: 600px) 50vw, 240px",
                   art: "(max-width: 759px) 72vw, 560px" };   // the phone strip's 72vw cards; pinned cards are at most 560 px wide
-  const smallOf = src => (/^assets\/screenshots\/.+\.(jpe?g|png)$/i.test(src) ? THUMB_W.map(w => [src.replace(/([^/]+)\.\w+$/, `thumb/$1-${w}.webp`), w])
+  const smallOf = (src, big) => (/^assets\/screenshots\/.+\.(jpe?g|png)$/i.test(src) ? (big ? [...THUMB_W, BIG_W] : THUMB_W).map(w => [src.replace(/([^/]+)\.\w+$/, `thumb/$1-${w}.webp`), w])
     : /^assets\/art\/.+-card\.jpe?g$/i.test(src) ? [[src.replace(/\.\w+$/, "-540.webp"), 540], [src.replace(/\.\w+$/, ".webp"), 900]] : null);
-  const imgTag = (src, alt, { sizes = "", lazy = true, fallback = "", extra = "" } = {}) => {
-    const v = smallOf(src), set = v && v.length > 1 ? v.map(([u, w]) => `${encodeURI(u)} ${w}w`).join(", ") : "";
+  // big: also offer the 1920 px copy (the featured banner and the project window's top image, for high-density screens)
+  const imgTag = (src, alt, { sizes = "", lazy = true, fallback = "", extra = "", big = false } = {}) => {
+    const v = smallOf(src, big), set = v && v.length > 1 ? v.map(([u, w]) => `${encodeURI(u)} ${w}w`).join(", ") : "";
     return `<img src="${url(v ? v[Math.min(1, v.length - 1)][0] : src)}"${set ? ` srcset="${esc(set)}" sizes="${sizes}"` : ""}${v ? ` data-full="${url(src)}"` : ""}` +
       `${fallback && fallback !== src ? ` data-fallback="${url(fallback)}"` : ""} alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async"${extra}>`;
   };
@@ -95,8 +99,13 @@
   document.addEventListener("error", e => {
     const i = e.target; if (!i || i.tagName !== "IMG") return;
     const next = i.dataset.full || i.dataset.fallback; if (!next) return;
-    delete i.dataset[i.dataset.full ? "full" : "fallback"];
+    const toCover = !i.dataset.full;
+    delete i.dataset[toCover ? "fallback" : "full"];
     i.removeAttribute("srcset"); i.src = next;
+    if (toCover) {   // the drawn cover is not the render the caption describes, so the caption says what is shown instead
+      if (i.alt) i.alt = "Drawn cover image (the project image did not load)";
+      i.closest(".card, .featured")?.querySelectorAll(".card-kind, .media-kind").forEach(k => { k.textContent = "Drawn cover (the image did not load)"; });
+    }
   }, true);
   // screenshots: "path" or { src, alt } (made as described by the game's mediaKind), or { src, alt, kind } for an image made another way
   const shotOf = (g, s) => (typeof s === "string" ? { src: s, alt: "", kind: g.mediaKind || "" } : { src: s?.src || "", alt: s?.alt || "", kind: s?.kind ?? g.mediaKind ?? "" });
@@ -107,7 +116,9 @@
   /* ---------- page hooks ---------- */
   const modal = $("#modal"), mbody = $("#modalBody"), grid = $("#gameGrid"), featCard = $("#featuredCard");
   const nav = $("#nav"), toggle = $("#navToggle"), links = $("#navLinks");
-  const isOpen = () => !!modal && !modal.hidden;
+  let closing = false, closeT = 0;   // the modal's exit plays for 180 ms; it counts as closed from its first frame
+  const isOpen = () => !!modal && !modal.hidden && !closing;
+  let colDx = () => {};   // set with the reveals below: which side each card and award slides in from
   const chips = $$(".filters .chip");
   const hashFilter = h => chips.find(c => c.dataset.filter !== "all" && "#" + c.dataset.filter.toLowerCase() === String(h).toLowerCase())?.dataset.filter;
   const feat = games.find(g => g.featured) || games[0];
@@ -119,7 +130,7 @@
     // without data the static hero (CVs, LinkedIn, GitHub, logistics) stays as written in index.html: nothing is removed
     if (!haveData) { warn("PROFILE is missing (did js/data.js fail to load?); the hero keeps its built-in links"); return; }
     document.title = baseTitle;
-    $$("[data-bind]").forEach(el => { const v = P[el.dataset.bind]; if (v && typeof v === "string") el.textContent = v; });
+    $$("[data-bind]").forEach(el => { const v = P[el.dataset.bind]; if (v && typeof v === "string") el.textContent = tidy(v); });
     const initial = (P.name || "R").charAt(0).toUpperCase();
     $$("#avatarInitial, .brand-mark").forEach(el => { el.textContent = initial; });
     [["#heroGithub", P.links.github], ["#heroLinkedin", P.links.linkedin]].forEach(([s, h]) => { const a = $(s); if (a) { if (h) a.href = safeUrl(h); else a.remove(); } });
@@ -140,7 +151,7 @@
   /* ---------- hero: starfield + typer, both idle unless the hero is on screen, the tab is visible and no modal is open ---------- */
   const cv = $("#starfield"), ctx = cv?.getContext?.("2d");
   let stars = [], W = 0, H = 0, DPR = 0, mx = 0, my = 0, starRaf = 0, lastT = 0, heroVisible = true;
-  let warp = 0, warpTarget = 0, lastScrollAt = 0;
+  let warp = 0, warpTarget = 0, lastScrollAt = 0, burstUntil = 0;
   const STAR_AREA = 3500;   // one star per 3,500 px² of hero
   const BRIGHT = "rgb(160,245,255)", DIM = "rgb(220,225,255)";
   const sizeStars = () => {   // true when the canvas changed size; resizes keep the same sky, stretched
@@ -160,7 +171,7 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
     if (k) {
-      if (performance.now() - lastScrollAt > 90) warpTarget = 0;
+      const now = performance.now(); if (now - lastScrollAt > 90 && now > burstUntil) warpTarget = 0;   // a scroll stretch eases off; the secret's burst lasts 1.2 s
       warp += (warpTarget - warp) * (1 - Math.pow(.88, k));
     }
     let cur = "";
@@ -264,11 +275,12 @@
       g.repo && btn("btn-ghost", url(g.repo), ext, label(where === "modal" ? "GitHub source" : "Source", ` code for ${g.title}`, "↗")),
       where === "card" && g.repo && g.code[0] && btn("btn-ghost btn-code", url(blob(g, g.code[0][1])), `${ext} title="Key file: ${esc(g.code[0][1])}"`, label(g.code[0][0], ` (${g.title})`, "↗")),
       where !== "card" && g.devlog?.href && btn("btn-ghost", url(g.devlog.href), ext, label(`Dev log${g.devlog.days ? ` · ${g.devlog.days} days` : ""}`, ` for ${g.title}`, "↗")),
-      cv && btn("btn-ghost", url(cv.file), ext, label(`${cv.short || cv.label} (PDF)`, "", "↗"))
+      cv && btn("btn-ghost", url(cv.file), ext, label(`${cv.short || cv.label} (PDF)`, "", "↗")),
+      where === "modal" && `<button class="btn btn-ghost btn-sm" type="button" data-copy="${id}">${label("Copy link", ` to ${g.title}`)}</button>`
     ].filter(Boolean).join("");
   };
   const originText = g => (g.course ? (providerOf(g) ? `${providerOf(g)} course` : "Course project") : g.original ? "Original" : "");
-  const originTag = g => (originText(g) ? `<span class="origin-tag${g.course ? "" : " origin-own"}">${esc(originText(g))}</span>` : "");
+  const originTag = g => (originText(g) ? `<span class="tag-origin${g.course ? "" : " origin-own"}">${esc(originText(g))}</span>` : "");   // inside the card's engine tag
   const engineSpoken = (engine, version) => {   // "Unity 6, C#" / "Unreal Engine 5.6, C++": the engine tag in words
     const n = (String(version || versionOf(engine)).match(/\d+(?:\.\d+)?/) || [])[0];
     const name = engine === "Unity" ? `Unity${n ? " " + Math.floor(n >= 6000 ? n / 1000 : n) : ""}` : engine === "Unreal" ? `Unreal Engine${n ? " " + n : ""}` : String(engine || "");
@@ -283,21 +295,25 @@
     const shot = cardShot(feat);
     if (feat.accent) featCard.style.setProperty("--accent", feat.accent);
     setText("#featuredKicker", feat.original ? "original work" : "featured project");
+    // `focus` (e.g. "50% 75%") picks the part of the image the wide banner keeps
+    const focus = /^[\w\s.%-]+$/.test(feat.focus || "") ? ` style="object-position: ${esc(feat.focus)}"` : "";
     featCard.innerHTML = `
     <div class="featured-body">
-      <h2 class="featured-title" id="featuredTitle">${esc(feat.title)}</h2>
-      <div class="badge-row">
-        <span class="badge badge-star">${glyph("★")}Featured${feat.original ? " · Original project" : ""}</span>
-        <span class="engine-tag ${engineClass(feat.engine)}">${engineTag(feat.engine, feat.version)}</span>
-        <span class="badge">${esc([feat.dim, feat.genre].filter(Boolean).join(" · "))}</span>
+      <div class="feat-main">
+        <h2 class="featured-title" id="featuredTitle">${esc(feat.title)}</h2>
+        <div class="badge-row">
+          <span class="badge badge-star">${glyph("★")}Featured${feat.original ? " · Original project" : ""}</span>
+          <span class="engine-tag ${engineClass(feat.engine)}">${engineTag(feat.engine, feat.version)}</span>
+          <span class="badge">${esc([feat.dim, feat.genre].filter(Boolean).join(" · "))}</span>
+        </div>
+        <p class="card-blurb">${esc(feat.blurb)}</p>
+        ${feat.scope ? `<p class="feat-scope">${esc(feat.scope)}</p>` : ""}
+        <div class="modal-actions">${actions(feat, "feat")}</div>
       </div>
-      <p class="card-blurb">${esc(feat.blurb)}</p>
-      ${feat.scope ? `<p class="feat-scope">${esc(feat.scope)}</p>` : ""}
       <ul class="mini-list" role="list">${feat.features.slice(0, 4).map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-      <div class="modal-actions">${actions(feat, "feat")}</div>
     </div>
     <div class="featured-media" data-open="${esc(feat.id)}">
-      ${imgTag(shot.src, altFor(feat, shot), { sizes: SIZES.feat, lazy: false, fallback: feat.cover, extra: featLCP ? ' fetchpriority="high"' : "" })}
+      ${imgTag(shot.src, altFor(feat, shot), { sizes: SIZES.feat, lazy: false, big: true, fallback: feat.cover, extra: (featLCP ? ' fetchpriority="high"' : "") + focus })}
       ${shot.kind ? `<span class="media-kind" aria-hidden="true">${esc(shot.kind)}</span>` : ""}
     </div>`;
   });
@@ -308,15 +324,15 @@
     if (!grid) return;
     // the title link is stretched over the whole card (.card-open::after); the image's tags are spoken once, right after the title
     grid.innerHTML = gridGames.map(g => { const shot = cardShot(g), facts = [engineSpoken(g.engine, g.version), originText(g)].filter(Boolean).join(", "); return `
-    <article class="card reveal"${g.accent ? ` style="--accent:${esc(g.accent)}"` : ""} data-engine="${esc(g.engine)}" data-dim="${esc(g.dim)}">
+    <article class="card reveal" data-engine="${esc(g.engine)}" data-dim="${esc(g.dim)}">
       <div class="card-media">
         ${imgTag(shot.src, "", { sizes: SIZES.card, fallback: g.cover })}
-        <div class="card-engine" aria-hidden="true"><span class="engine-tag ${engineClass(g.engine)}">${engineTag(g.engine, g.version)}</span>${originTag(g)}</div>
-        ${shot.kind ? `<span class="media-kind" aria-hidden="true">${esc(shot.kind)}</span>` : ""}
+        <div class="card-engine" aria-hidden="true"><span class="engine-tag ${engineClass(g.engine)}">${engineTag(g.engine, g.version)}${originTag(g)}</span></div>
       </div>
       <div class="card-body">
         <h3 class="card-title"><a class="card-open" href="#game/${esc(g.id)}" data-open="${esc(g.id)}">${esc(g.title)}</a>${g.genre ? `<span class="card-genre"><span class="vh">, </span>${esc(g.genre)}</span>` : ""}</h3>
         ${facts || shot.kind ? `<p class="vh">${esc(facts)}${shot.kind ? `. Image: ${esc(shot.kind)}` : ""}.</p>` : ""}
+        ${shot.kind ? `<p class="card-kind" aria-hidden="true">${esc(shot.kind)}</p>` : ""}
         <p class="card-blurb">${esc(g.blurb)}</p>
         <div class="card-tech">${g.tech.filter(t => !TECH_SKIP.test(t)).slice(0, 4).map(t => `<span class="tech">${esc(t)}</span>`).join("")}</div>
         <div class="card-foot">${actions(g, "card")}</div>
@@ -326,6 +342,9 @@
     const n = gridGames.filter(g => g.course).length;
     setText("#gamesTitle", n === gridGames.length ? "Course projects" : "More projects");
     setText("#gamesCount", cap(word(n)));
+    // the section's giant outline word says PLAY only once a game has a playable build
+    const head = grid.closest("section")?.querySelector(".section-head[data-word]");
+    if (head) head.dataset.word = games.some(g => g.play) ? "PLAY" : "LIBRARY";
   });
 
   // filters: #unity, #unreal, #2d and #3d are linkable (e.g. send an Unreal studio …/#unreal)
@@ -342,8 +361,19 @@
     // a polite status line tells screen readers what the filter did: "Showing 3 of 8 course projects (Unreal · C++)"
     const chip = chips.find(c => c.dataset.filter === f), what = ($("#gamesTitle")?.textContent || "projects").toLowerCase();
     if (fStatus) fStatus.textContent = `Showing ${cards.filter(c => !c.classList.contains("is-hidden")).length} of ${cards.length} ${what}${f !== "all" && chip ? ` (${chip.textContent.trim()})` : ""}`;
+    colDx();   // the cards changed columns
   };
-  chips.forEach(chip => chip.addEventListener("click", () => { applyFilter(chip.dataset.filter); history.replaceState(null, "", here() + filterHash()); }));
+  // a filter change deals the cards it shows back in: a short fade and rise, 40 ms apart (not under reduced motion)
+  const dealCards = () => {
+    if (reduce || !grid) return;
+    $$(".card:not(.is-hidden):not(.reveal)", grid).slice(0, 6).forEach((c, k) =>
+      c.animate?.([{ opacity: 0, translate: "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 240, delay: k * 40, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+  };
+  chips.forEach(chip => chip.addEventListener("click", () => {
+    const was = activeFilter;
+    applyFilter(chip.dataset.filter); history.replaceState(null, "", here() + filterHash());
+    if (activeFilter !== was) dealCards();
+  }));
   // the featured game's engine starts at the featured card, everything else at the grid. how = "click": focus follows to the
   // first project shown (a keyboard user's next Tab continues there); "arrive" (a shared …/#unreal link): the section takes focus
   const showFilter = (f, how = "") => {
@@ -361,7 +391,7 @@
     const video = g.video ? embed(g.video, g.title) : "";
     return `
       <div class="modal-hero">${video || (hero.src ? imgTag(hero.src, hero === shots[0] ? "" : altFor(g, hero), { sizes: SIZES.hero, lazy: false, fallback: g.cover, extra: ' fetchpriority="high"' }) : "")}</div>
-      <div class="modal-content"${g.accent ? ` style="--accent:${esc(g.accent)}"` : ""}>
+      <div class="modal-content">
         <div class="modal-head">
           <h2 id="modalTitle" tabindex="-1">${esc(g.title)}</h2>
           <div class="badge-row modal-badges">
@@ -370,8 +400,8 @@
             ${g.original ? `<span class="badge badge-star">Original project</span>` : ""}
             ${g.course ? `<span class="badge badge-course">Course project${prov ? ` · ${esc(prov)}` : ""}</span>` : ""}
           </div>
-          <p class="lead modal-lead">${esc(g.blurb)}</p>
-          ${g.course ? `<p class="modal-origin">Built while following ${prov ? `${esc(prov)}'s` : "the"} <i>${esc(g.course)}</i> course.</p>` : ""}
+          <p class="lead">${esc(g.blurb)}</p>
+          ${g.course ? `<p class="modal-origin">Built while following ${prov ? `${esc(prov)}’s` : "the"} <i>${esc(g.course)}</i> course.</p>` : ""}
           ${g.scope ? `<p class="modal-origin">${esc(g.scope)}</p>` : ""}
         </div>
         <div class="modal-cols">
@@ -386,6 +416,7 @@
             ${g.code.length && g.repo ? `<h3>Read the code</h3><ul class="code-links" role="list">${g.code.map(([name, path]) => `<li><a href="${url(blob(g, path))}" ${ext} title="${esc(path)}">${esc(name)} ${arrow("↗")}</a></li>`).join("")}</ul>` : ""}
             <h3>Links</h3>
             <div class="modal-actions">${actions(g, "modal")}</div>
+            <p class="copy-status" role="status"></p>
           </div>
         </div>
         ${g.deepDive.length ? `<div>
@@ -405,9 +436,23 @@
   };
   let openId = null, lastFocus = null, pushed = false, backPending = false;
   const behind = () => [$(".skip"), nav, $("main"), $(".footer")].filter(Boolean);   // made inert while the dialog is open
+  const mcard = modal && $(".modal-card", modal);
+  const finishClose = () => {   // the end of the exit: hide the dialog and empty it
+    clearTimeout(closeT); closeT = 0;
+    if (!closing) return;
+    closing = false; modal.classList.remove("is-closing");
+    modal.hidden = true; mbody.innerHTML = "";
+  };
   const open = (id, push = true) => {
     const g = byId(id); if (!g || !modal || !mbody) return false;
-    if (openId !== id) mbody.innerHTML = modalHTML(g);
+    if (closing) finishClose();   // reopened during the exit: start clean
+    if (openId !== id) {
+      const swap = isOpen() && !reduce;   // project to project (Back/Forward): a quick cross-fade instead of a hard cut
+      mbody.innerHTML = modalHTML(g);
+      // the project's own colour frames its window (the cards use the engine colours)
+      if (g.accent) mcard?.style.setProperty("--accent", g.accent); else mcard?.style.removeProperty("--accent");
+      if (swap) { mbody.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }); if (mcard) mcard.scrollTop = 0; }
+    }
     if (!isOpen()) {
       lastFocus = document.activeElement;
       modal.hidden = false;
@@ -427,7 +472,9 @@
     if (!isOpen()) return;
     const id = openId;
     behind().forEach(el => el.removeAttribute("inert"));
-    modal.hidden = true; mbody.innerHTML = ""; openId = null; pushed = false;
+    openId = null; pushed = false;
+    if (reduce || modal.hidden) { modal.hidden = true; mbody.innerHTML = ""; }
+    else { closing = true; modal.classList.add("is-closing"); closeT = setTimeout(finishClose, 180); }   // a short fade and drop (css .modal.is-closing), then hidden
     document.documentElement.style.overflow = "";
     document.title = baseTitle;
     // back to the opener; a project opened from a shared link (or Back/Forward) has none, so focus goes to its own card
@@ -451,6 +498,13 @@
     if (f) (quiet ? applyFilter : showFilter)(f);   // coming back from a modal re-applies the filter without jumping
   };
   addEventListener("hashchange", route);
+  // "Copy link": the project's share address (…/#game/<id>). Without clipboard access the address is shown, to copy by hand
+  const copyLink = (id, btn) => {
+    const link = `${location.href.replace(/[?#].*$/, "")}#game/${id}`, status = $(".copy-status", btn.closest(".modal-content") || modal);
+    const say = t => { if (status) status.textContent = t; };
+    const manual = () => say(`Copy this link: ${link}`);
+    try { navigator.clipboard?.writeText(link).then(() => say(`Link copied: ${link}`), manual) ?? manual(); } catch (e) { manual(); }
+  };
   const focusHeading = sec => { const h = sec && $("h2", sec); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // Ctrl/Cmd/Shift-click keeps opening new tabs
@@ -466,6 +520,8 @@
       const to = document.getElementById(fl.getAttribute("href").slice(1));
       if (to && far(to)) { root.style.scrollBehavior = "auto"; setTimeout(() => { root.style.scrollBehavior = ""; }, 0); }
     }
+    const cp = e.target.closest?.("[data-copy]");
+    if (cp) { copyLink(cp.dataset.copy, cp); return; }
     if (e.target.closest?.("[data-close]")) close();
   });
   document.addEventListener("keydown", e => {
@@ -534,8 +590,10 @@
     <li class="tl reveal ${done ? "" : "is-progress"}">
       <h3>${esc(c.title)}</h3>
       <span class="status">${done ? `${glyph("✓")}COMPLETED` : `${glyph("◔")}${esc(String(c.status || "").toUpperCase())}`}</span>
-      <p>${esc(c.org)}${built.length ? " · Built: " + built.join(", ") : ""}</p>
+      <p>${esc(c.org)}${built.length ? " · Built: " + built.join(", ") : ""}</p>
     </li>`; }).join("");
+    const done = courses.filter(c => c.status === "Completed").length;
+    if (courses.length) setText("#journeyKicker", `training · ${done} of ${courses.length} complete`);
   });
 
   /* ---------- contact ---------- */
@@ -587,48 +645,71 @@
       <span class="build-glyph" aria-hidden="true" data-nosnippet>${esc(LANG[r.engine] || "")}</span>
       <div class="build-top">
         <span class="engine-tag ${engineClass(r.engine)}">${engineTag(r.engine)}</span>
-        <span class="build-select" aria-hidden="true" data-nosnippet>PLAYER ${i + 1} ▸ SELECT</span>
+        <span class="build-select" aria-hidden="true" data-nosnippet><span class="bs-idle">BUILD ${String(i + 1).padStart(2, "0")}</span><span class="bs-on"><i>▸</i> SELECT</span></span>
       </div>
       <h3>${esc(r.label)}</h3>
       <p class="build-role">${esc(r.role)}</p>
       ${r.bestFor ? `<p class="build-best">${esc(r.bestFor)}</p>` : ""}
       <p class="build-lead">${esc(fill(r.lead))}</p>
       <div class="build-actions">
-        <a class="btn btn-primary btn-sm" href="${url(r.file)}" ${ext}>${label(`View ${r.short || "CV"} (PDF${r.size ? `, ${r.size}` : ""})`, "", "↗")}</a>
+        <a class="btn btn-primary btn-sm build-view" href="${url(r.file)}" ${ext}>${label(`View ${r.short || "CV"} (PDF${r.size ? `, ${r.size}` : ""})`, "", "↗")}</a>
         <a class="btn btn-ghost btn-sm" href="${url(r.file)}" download>${label("Download", ` the ${r.short || "CV"} (PDF)`, "", "⤓")}</a>
       </div>
     </article>`).join("");
+    // the whole card selects its build: a click anywhere but a link opens that CV, like its View button (text can still be selected)
+    b.addEventListener("click", e => {
+      const card = e.target.closest?.(".build");
+      if (!card || e.target.closest("a, button") || String(getSelection?.() || "")) return;
+      $(".build-view", card)?.click();
+    });
   });
 
   /* ---------- pointer: panel spotlight + card tilt, one read per move ---------- */
   if (canHover) {
     let tilted = null;
-    const untilt = () => { if (tilted) { tilted.style.transform = ""; tilted = null; } };
+    const untilt = () => { if (tilted) { tilted.style.transform = ""; tilted.classList.remove("is-tilting"); tilted = null; } };
     document.addEventListener("pointermove", e => {
-      const el = e.target.closest?.(".card, .ach, .build, .skill"), card = el && !reduce && el.matches(".card") ? el : null;
+      const el = e.target.closest?.(".card, .build"), card = el && !reduce && el.matches(".card") ? el : null;
       if (tilted !== card) untilt();
       if (!el) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty("--mx", `${e.clientX - r.left}px`); el.style.setProperty("--my", `${e.clientY - r.top}px`);
       if (card) {
         const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        card.style.transform = `perspective(900px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg) translateY(-4px)`; tilted = card;
+        card.style.transform = `perspective(900px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg) translateY(-4px)`; card.classList.add("is-tilting"); tilted = card;
       }
     }, { passive: true });
     document.addEventListener("pointerout", e => { if (tilted && !tilted.contains(e.relatedTarget)) untilt(); }, { passive: true });
   }
 
   /* ---------- reveal on scroll ---------- */
+  // what scrolls in together is staggered in reading order (row by row, then by column), 60 ms apart and at most 240 ms.
+  // Cards and awards in the outer columns slide in from their own side: colDx reads the real columns (none on one column)
   const reveals = $$(".reveal");
+  colDx = () => ["#gameGrid", "#achGrid"].forEach(sel => {
+    const box = $(sel), waiting = box ? $$(":scope > .reveal:not(.is-in)", box) : []; if (!waiting.length) return;
+    const lefts = [...new Set([...box.children].filter(c => !c.classList.contains("is-hidden")).map(c => c.offsetLeft))].sort((a, b) => a - b);
+    waiting.forEach(c => {
+      const i = lefts.indexOf(c.offsetLeft), dx = lefts.length < 2 || i < 0 ? 0 : i === 0 ? -40 : i === lefts.length - 1 ? 40 : 0;
+      if (dx) c.style.setProperty("--dx", `${dx}px`); else c.style.removeProperty("--dx");
+    });
+  });
   if (typeof IntersectionObserver === "undefined") reveals.forEach(el => el.classList.add("is-in"));
   else {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      const el = e.target; el.classList.add("is-in"); io.unobserve(el);
-      // once the entrance has played, drop its stagger, and on cards and builds the slow transition, so hover stays snappy
-      setTimeout(() => { el.style.transitionDelay = ""; if (el.matches(".card, .build")) el.classList.remove("reveal", "is-in"); }, 1400);   // 1400 ms: longer than the slowest entrance (.9 s plus its stagger)
-    }), { rootMargin: "0px 0px -8% 0px" });
-    reveals.forEach((el, i) => { if (!el.style.getPropertyValue("--i")) el.style.transitionDelay = `${(i % 3) * 70}ms`; io.observe(el); });
+    const io = new IntersectionObserver(es => {
+      const ins = es.filter(e => e.isIntersecting).map(e => e.target).sort((a, b) => docTop(a) - docTop(b) || a.offsetLeft - b.offsetLeft);
+      ins.forEach((el, k) => {
+        const d = reduce ? 0 : Math.min(k, 4) * 60;
+        el.style.setProperty("--d", `${d}ms`); el.classList.add("is-in"); io.unobserve(el);
+        // once the entrance has played, cards and builds drop the slow entrance transition and its delay so hover stays snappy,
+        // and skill panels drop their chip stagger (1000 ms: longer than the slowest entrance, the .7 s CV fan)
+        setTimeout(() => {
+          if (el.matches(".card, .build")) { el.classList.remove("reveal", "is-in"); el.style.removeProperty("--d"); el.style.removeProperty("--dx"); }
+          else if (el.matches(".skill")) el.classList.add("is-settled");
+        }, 1000 + d);
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    reveals.forEach(el => io.observe(el));
   }
 
   /* ---------- stat counters ---------- */
@@ -637,8 +718,10 @@
     const statIO = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; statIO.disconnect();
       if (reduce) return;
-      $$("dd[data-count]", statsEl).forEach(dd => {
+      $$("dd[data-count]", statsEl).forEach((dd, k) => {
         const n = +dd.dataset.count, suf = dd.dataset.suffix || "", t0 = performance.now();
+        // counting 0 → 3 reads as a glitch: a small number gets one bump instead
+        if (n < 10) { dd.animate?.([{ transform: "none" }, { transform: "scale(1.18)", offset: .35 }, { transform: "none" }], { duration: 450, delay: 200 + k * 90, easing: "cubic-bezier(.3,1.3,.5,1)" }); return; }
         const step = t => { const k = reduce ? 1 : clamp((t - t0) / 1100); dd.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };   // the switch mid-count jumps to the total
         requestAnimationFrame(step);
       });
@@ -647,7 +730,11 @@
   }
 
   /* ---------- scroll engine: one rAF frame reads every rect first, then only writes ---------- */
-  const xp = $(".xp"), xpFill = $(".xp-fill"), runner = $(".xp-runner");
+  const xp = $(".xp"), xpFill = $(".xp-fill"), runner = $(".xp-runner"), footer = $(".footer");
+  // checkpoints on the progress bar, one per section in the menu, lit once passed. They stay under reduced motion,
+  // like the fill: they only mark the scroll position
+  const tickSecs = links ? $$("a", links).map(a => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean) : [];
+  const ticks = xp ? tickSecs.map(() => { const t = document.createElement("i"); t.className = "xp-tick"; xp.insertBefore(t, runner); return t; }) : [];
   const heroIn = $(".hero-inner"), featSec = $("#featured"), featMedia = featCard && $(".featured-media", featCard), featImg = featMedia && $("img", featMedia);
   const pin = $("#artPin"), sticky = $(".art-sticky"), track = $("#artTrack"), artSec = $("#art"), artCards = track ? $$(".art", track) : [];
   const tl = $("#timeline"), tlItems = tl ? $$(".tl", tl) : [];
@@ -660,6 +747,8 @@
   const ART_SPEED = 1.6;   // px of sideways gallery travel per px of vertical scroll
   const TL_NODE = 24;      // px from a quest-log item's top to its node (.tl::before top: 22px)
   let travel = 0, lastY = scrollY, runStop = 0, raf = 0, xpW = 0, runW = 0, cardGeo = [], tlTops = [], heroSpare = 0;
+  let tickAt = [], tlCap = 1, lastFrameT = 0, runPace = "";
+  const lastDone = tlItems.map(li => !li.classList.contains("is-progress")).lastIndexOf(true);   // the quest log's last completed course
 
   const layout = () => {   // measurements that only change on resize, font load or layout: cached for frame()
     xpW = xp ? xp.clientWidth : innerWidth; runW = runner ? runner.offsetWidth : 0;
@@ -674,11 +763,17 @@
     if (!pinned) {
       if (pin) pin.style.height = ""; if (track) track.style.transform = "";
       artCards.forEach(c => ["--ry", "--sc", "--lift"].forEach(v => c.style.removeProperty(v)));
-      return;
+    } else {
+      travel = Math.max(0, track.scrollWidth - innerWidth);
+      pin.style.height = `${(sticky ? sticky.offsetHeight : innerHeight) + travel / ART_SPEED}px`;   // the sticky stage is 100svh, so size the pin from it
+      cardGeo = artCards.map(c => c.offsetLeft + c.offsetWidth / 2);   // card centres along the untransformed track
     }
-    travel = Math.max(0, track.scrollWidth - innerWidth);
-    pin.style.height = `${(sticky ? sticky.offsetHeight : innerHeight) + travel / ART_SPEED}px`;   // the sticky stage is 100svh, so size the pin from it
-    cardGeo = artCards.map(c => c.offsetLeft + c.offsetWidth / 2);   // card centres along the untransformed track
+    // after the pin height: checkpoint positions along the bar, and where the quest line stops filling (its last completed node)
+    const max = document.documentElement.scrollHeight - innerHeight;
+    tickAt = tickSecs.map(s => (max > 0 ? clamp((docTop(s) - 80) / max) : 0));
+    ticks.forEach((t, i) => { t.style.left = `${(tickAt[i] * 100).toFixed(2)}%`; });
+    tlCap = lastDone < 0 ? 0 : lastDone === tlItems.length - 1 || !tl ? 1 : clamp(tlTops[lastDone] / Math.max(1, tl.offsetHeight));
+    colDx();
   };
 
   const frame = () => {
@@ -686,6 +781,7 @@
     // ---- read
     const y = scrollY, vh = innerHeight, vw = innerWidth, max = document.documentElement.scrollHeight - vh;
     const dy = y - lastY; lastY = y;
+    const now = performance.now(), v = dy / clamp(now - lastFrameT, 8, 50) * 16.67; lastFrameT = now;   // scroll speed, px per 60 Hz frame
     const p = max > 0 ? clamp(y / max) : 0;
     const fr = !reduce && featSec ? featSec.getBoundingClientRect() : null;
     const mr = fr && featMedia && !lite ? featMedia.getBoundingClientRect() : null;
@@ -697,13 +793,17 @@
     nav?.classList.toggle("is-scrolled", y > 30);
     if (xpFill) xpFill.style.transform = `scaleX(${p.toFixed(4)})`;   // the progress bar is the one thing that moves under reduced motion
     xp?.classList.toggle("is-done", p > .995);
+    ticks.forEach((t, i) => t.classList.toggle("is-passed", p >= tickAt[i] - .0005));
     if (reduce) return;   // every effect below is off under reduced motion: add new scroll effects below this line
-    if (runner) runner.style.transform = `translate3d(${(p * (xpW - runW)).toFixed(1)}px, 0, 0)`;
+    if (p > .995 && footer && !footer.classList.contains("is-clear")) footer.classList.add("is-clear");   // STAGE CLEAR pops once
+    if (runner) runner.style.transform = `translate3d(${(p * Math.max(0, xpW - runW - 24)).toFixed(1)}px, 0, 0)`;   // stops beside the flag
     if (dy && runner) {
       runner.classList.add("is-running"); runner.classList.toggle("is-back", dy < 0);
       clearTimeout(runStop); runStop = setTimeout(() => runner.classList.remove("is-running"), 160);
+      const pace = (Math.round(clamp(.3 - Math.abs(v) * .006, .12, .3) * 50) / 50).toFixed(2);   // faster scrolling, quicker steps (20 ms steps)
+      if (pace !== runPace) { runner.style.setProperty("--run", `${pace}s`); runPace = pace; }
     }
-    if (dy) { warpTarget = clamp(dy / 200, -.4, .4); lastScrollAt = performance.now(); }   // a gentle stretch, capped well below full warp
+    if (dy) { if (now > burstUntil) warpTarget = clamp(v / 200, -.4, .4); lastScrollAt = now; }   // a gentle stretch, capped well below full warp
 
     // the hero drifts and fades once its last line has been on screen (heroSpare), so a tall zoomed or phone hero is read
     // in full first. It stays in the accessibility tree: faded links only stop taking clicks, and focusing one brings it back
@@ -719,7 +819,7 @@
         featCard.style.transform = `perspective(1400px) rotateX(${((1 - k) * 6).toFixed(2)}deg) scale(${(.97 + .03 * k).toFixed(4)})`;
         featCard.style.opacity = (.55 + .45 * k).toFixed(3);
       } else if (featCard.style.transform) { featCard.style.transform = ""; featCard.style.opacity = ""; }
-      // the image drifts by its own position, so the 1.14 overscan always covers the box
+      // the image drifts by its own position, at most the 6% it overhangs the box at each end, so no edge ever shows
       if (featImg && mr) featImg.style.setProperty("--py", `${(((mr.top + mr.height / 2) - vh / 2) / vh * -mr.height * .12).toFixed(1)}px`);
     }
     if (!lite) pImgs.forEach((img, i) => {   // card images drift against the scroll
@@ -740,11 +840,13 @@
         c.style.setProperty("--lift", `${Math.min(16, Math.abs(d) * 14).toFixed(1)}px`);
       });
     }
-    if (tr) {   // quest log: the line fills and each node lights as you pass it
-      const k = clamp((vh * .62 - tr.top) / tr.height);
-      tl.style.setProperty("--fill", k.toFixed(4));
-      const lim = k * tr.height;
-      tlItems.forEach((li, i) => li.classList.toggle("is-lit", tlTops[i] < lim));
+    if (tr) {   // quest log: each node lights as you pass it (and pings the first time); the line fills up to the last completed course
+      const k = clamp((vh * .62 - tr.top) / tr.height), lim = k * tr.height;
+      tl.style.setProperty("--fill", Math.min(k, tlCap).toFixed(4));
+      tlItems.forEach((li, i) => {
+        const lit = tlTops[i] < lim; li.classList.toggle("is-lit", lit);
+        if (lit && !li.classList.contains("was-lit")) li.classList.add("was-lit");
+      });
     }
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -774,12 +876,14 @@
     syncMotion();
     if (reduce) {   // drop every scroll-driven style so the page settles into its static layout
       if (heroIn) { heroIn.style.transform = ""; heroIn.style.opacity = ""; heroIn.style.pointerEvents = ""; }
-      if (runner) { runner.style.transform = ""; runner.classList.remove("is-running", "is-back"); }
+      if (runner) { runner.style.transform = ""; runner.style.removeProperty("--run"); runPace = ""; runner.classList.remove("is-running", "is-back"); }
+      if (closing) finishClose();
+      burstUntil = 0;
       if (featCard) { featCard.style.transform = ""; featCard.style.opacity = ""; }
       [featImg, ...pImgs].forEach(i => i?.style.removeProperty("--py"));
       bgWords.forEach(w => { w.style.transform = ""; });
       tl?.style.removeProperty("--fill"); tlItems.forEach(li => li.classList.remove("is-lit"));
-      if (grid) $$(".card", grid).forEach(c => { c.style.transform = ""; });
+      if (grid) $$(".card", grid).forEach(c => { c.style.transform = ""; c.classList.remove("is-tilting"); c.getAnimations?.().forEach(a => a.finish()); });
       mx = my = warp = warpTarget = 0;
       stopTyper(); if (typer) typer.textContent = words[0];
       tw = 0; ti = words[0].length; tdel = true;   // a later restart begins from the first word
@@ -791,6 +895,50 @@
   motionBtn?.addEventListener("click", () => {   // the page's own switch: remembered on this device, applied through the same path
     calm = !calm; store.set("motion", calm ? "reduce" : "");
     onReduce();
+  });
+
+  /* ---------- cues: PRESS START blinks and "keep scrolling" nudges the first time each is fully on screen, not on page load ---------- */
+  const cues = $$(".press, .art-hint");
+  if (typeof IntersectionObserver === "undefined") cues.forEach(c => c.classList.add("is-cued"));
+  else {
+    const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-cued"); cio.unobserve(e.target); } }), { threshold: 1 });
+    cues.forEach(c => cio.observe(c));
+  }
+  // iOS Safari only shows :active (the pressed look) on pages that listen for touches
+  addEventListener("touchstart", () => {}, { passive: true });
+
+  /* ---------- the end of the page: STAGE CLEAR, counted from the data ---------- */
+  part("footer", () => {
+    const sc = $("#stageClear"); if (!sc) return;
+    const n = (k, one, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
+    const podium = achievements.filter(a => a.tier === "gold" || a.tier === "silver").reduce((s, a) => s + (+a.times || 1), 0);   // 1st and 2nd places
+    const counts = [games.length && n(games.length, "game project"), art.length && `${n(art.length, "piece")} of 3D art`,
+      podium && n(podium, "podium finish", "podium finishes"), P.resume.length && n(P.resume.length, "CV")].filter(Boolean);
+    sc.innerHTML = `<span class="sc-title" aria-hidden="true" data-nosnippet>STAGE CLEAR</span>${counts.length ? `<span><span class="vh">End of page: </span>${esc(counts.join(" · "))}</span>` : ""}<a href="#top"><span aria-hidden="true">▲</span> Back to top</a>`;
+  });
+
+  /* ---------- secrets: a hello in the console, and ↑ ↑ ↓ ↓ ← → ← → B A on the page ---------- */
+  if (haveData) console.info("%c▶ PLAYER 2 HAS ENTERED THE CONSOLE", "font: 600 13px monospace; color: #7dffb3",
+    `\nNo framework, no build step: plain HTML, CSS and JavaScript.${P.links.github ? `\nSource for every game: ${P.links.github}` : ""}\npsst: try ↑ ↑ ↓ ↓ ← → ← → B A on the page.`);
+  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  const toast = document.createElement("p");   // a polite status message, never focused; empty while hidden
+  toast.className = "toast"; toast.id = "toast"; toast.setAttribute("role", "status"); document.body.append(toast);
+  let kPos = 0, toastT = 0;
+  const hideToast = () => { clearTimeout(toastT); toast.classList.remove("is-on"); toastT = setTimeout(() => { toast.textContent = ""; }, 300); };
+  const secret = () => {   // the warp is motion: under reduced motion (or Data Saver) only the message shows
+    const warpNow = !reduce && starsOn();
+    if (!reduce && !saveData) { burstUntil = performance.now() + 1200; warpTarget = 1; startStars(); }
+    clearTimeout(toastT);
+    toast.innerHTML = `<b>SECRET FOUND</b> ${warpNow ? "Warp drive engaged." : "Cheat code accepted."} No extra lives here, but every game’s source is on GitHub.`;
+    toast.classList.add("is-on");
+    toastT = setTimeout(hideToast, 6000);
+  };
+  document.addEventListener("keydown", e => {   // never blocks a key: the arrows still scroll
+    if (e.key === "Escape" && toast.classList.contains("is-on")) { hideToast(); return; }
+    if (isOpen() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) { kPos = 0; return; }
+    const k = String(e.key || "").length === 1 ? e.key.toLowerCase() : e.key;
+    kPos = k === KONAMI[kPos] ? kPos + 1 : k === "ArrowUp" ? (kPos === 2 ? 2 : 1) : 0;
+    if (kPos === KONAMI.length) { kPos = 0; secret(); }
   });
 
   /* ---------- start ---------- */

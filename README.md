@@ -32,11 +32,12 @@ The comment above `GAMES` in `js/data.js` is the reference; in short:
 | `code`, `codeNote` | `[label, path]` key files, linked on the repo's `main` branch: check they exist (`git ls-tree -r --name-only origin/main`). |
 | `screenshots`, `thumb`, `mediaKind`, `shotsNote` | Images (`{ src, alt }`), and how they were made: see below. |
 | `play`, `playKind`, `video` | Play link (`playKind: "download"` for a Windows build), and a YouTube link or `.mp4`/`.webm` path. |
-| `accent`, `cover` | Card colour, and the drawn SVG used when there are no images. |
+| `accent`, `cover` | The project window's colour (cards use the engine colours: Unity silver, Unreal violet), and the drawn SVG used when there are no images. |
+| `focus` | Featured game only, optional: the part of its card image the wide banner keeps, as a CSS `object-position` (e.g. `"50% 75%"`). |
 
 ## Share a filtered view
 `…/#unreal` and `…/#unity` open the site with the games filtered to that engine; `…/#game/<id>` opens one project.
-The browser's Back button closes an open project.
+The browser's Back button closes an open project, and its "Copy link" button copies that `…/#game/<id>` address.
 
 ## Add screenshots and video to a game
 Several games currently show Blender renders or key art, and their captions say so. Keep it that way: every image must say truthfully how it was made.
@@ -54,7 +55,9 @@ Several games currently show Blender renders or key art, and their captions say 
    e.g. "Royal Run image 1: The King running … (In-game capture)".
    The first screenshot is the card image unless `thumb` names another one.
 4. Run `python3 tools/make-thumbs.py` (needs Pillow) to make the small WebP copies the page actually loads
-   (`thumb/<name>-640/720/960/1280.webp`; the widths must match `THUMB_W` in `js/main.js`). Without them the page still works, using the full-size files.
+   (`thumb/<name>-640/720/960/1280.webp`, plus `-1920.webp` from sources at least 1920 px wide; the widths must match `THUMB_W` and `BIG_W`
+   in `js/main.js`). The 1920 copy is only offered for the featured banner and the project window's top image, so keep a game's first
+   screenshot 1920 px wide. Without the copies the page still works, using the full-size files.
 5. Optional `video: "https://youtu.be/XXXXXXXXXXX"` adds a player to the project window and a "▶ Watch" button to the card.
 
 New Blender renders go in `assets/art/` as `<name>-card.jpg` (card) plus `<name>.jpg` (full size); run the thumbs script for those too
@@ -66,6 +69,9 @@ These copies of the data live in `index.html` and don't update themselves:
   `og:image` (`assets/og/wanderer-1200x630.jpg`, a 1200×630 crop of a Wanderer render) and the JSON-LD block (education, awards, profile links).
 - The `<noscript>` block under the featured project: CV links and one repo link per game.
 - No-JavaScript fallbacks the script overwrites: hero badge, tagline, logistics line, stat labels, the games-section lead, contact lead.
+  They use `&nbsp;` before "·" and inside "June&nbsp;2027" so a line never starts with "·" or splits a date; the script does the same
+  for text from `js/data.js`. Write apostrophes and quotes curly (’ “ ”) in visible text.
+- The footer line ("Static HTML, CSS and JavaScript · hosted on GitHub Pages"); the STAGE CLEAR counts above it come from the data.
 - The "3×" Construct-a-thon stat in the hero.
 - The hero heading's hidden sentence (`data-bind="typerSpoken"`): keep it the same as `PROFILE.typerSpoken`.
 - The CV sizes (`size: "49 KB"` in `PROFILE.resume`) whenever a PDF is replaced.
@@ -89,14 +95,20 @@ below it must stay in step.
 | Starfield | hero on screen (tab visible, no project open) | pauses off-screen | one still sky (also on Data Saver) |
 | Typer | hero on screen | after one pass, on the first word | first word only |
 | Caret, "open to work" pulse, scroll hint | page load | 5 blinks / 2 pulses / 2 cycles | still |
-| Hero fade, featured tilt, quest-log fill | scrolling | follows the scroll | off |
+| Hero fade, featured tilt, quest-log fill (up to the last completed course; a node pings once when first lit) | scrolling | follows the scroll | off |
 | Card image parallax, sliding outline words | scrolling (mouse screens ≥ 760 px) | follows the scroll | off |
-| Card, achievement, build and skill entrances | first time on screen | once | shown in place |
+| Card, achievement, build and skill entrances (staggered in reading order, outer columns from their side; gold and silver awards pop) | first time on screen | once | shown in place |
+| Hero stats bump | first time on screen | once | still |
+| Filter change: cards dealt back in | a filter button | 0.24 s | instant |
 | 3D art sideways gallery | scrolling (≥ 760 × 520 px) | follows the scroll | a normal swipe row |
-| XP bar fill | scrolling | follows the scroll | **stays**: it only shows how far down you are |
-| XP runner and flag | scrolling / reaching the end | runner stops with the scroll, flag waves 3 s | hidden |
-| Hover lifts and zooms, SELECT blink | mouse hover | 3 blinks | off (colour changes stay) |
-| "PRESS START" blink | page load | 4 blinks | still |
+| Level-progress bar fill and its checkpoints (one per menu section) | scrolling | follows the scroll | **stays**: it only shows how far down you are |
+| Progress runner and flag | scrolling / reaching the end | runner stops beside the flag with the scroll, flag waves 3 s | hidden |
+| STAGE CLEAR pop in the footer | reaching the end | once | still |
+| Hover lifts and zooms, ▸ SELECT nudge | mouse hover | 2 nudges | off (colour changes stay) |
+| Pressed buttons, chips and cards | press | while pressed | colour only |
+| Project window | open / close | 0.28 s in, 0.18 s out | instant |
+| "PRESS START" blink, "keep scrolling" nudge | first time fully on screen | 4 blinks / 3 nudges | still |
+| ↑ ↑ ↓ ↓ ← → ← → B A (the console says so) | the keys | a 1.2 s warp in the hero sky + a 6 s message | the message only |
 | Smooth scrolling | in-page links | jumps farther than 1.5 screens are instant | instant |
 
 Test new effects with reduced motion on (DevTools → Rendering → Emulate `prefers-reduced-motion`, or the page's switch).

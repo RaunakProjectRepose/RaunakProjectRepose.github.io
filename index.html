@@ -28,8 +28,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- web fonts load without blocking the first paint (system fonts show until they arrive); noscript keeps them for no-JS visitors -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
   <link rel="stylesheet" href="css/style.css">
   <!-- Structured data: only facts already on this page (no email or phone). Update with js/data.js. -->
   <script type="application/ld+json">
@@ -39,7 +39,7 @@
      "homeLocation": {"@type": "Place", "name": "Gurugram, India"},
      "affiliation": {"@type": "CollegeOrUniversity", "name": "Amity University Uttar Pradesh"},
      "knowsAbout": ["Unity", "C#", "Unreal Engine 5", "C++", "Blender"],
-     "award": ["1st Place, Construct-a-thon (2024, 2025, 2026)", "2nd Place, Script to Console (2025)"],
+     "award": ["1st place, Construct-a-thon (2024, 2025, 2026)", "2nd place, Script to Console (2025)"],
      "sameAs": ["https://github.com/RaunakProjectRepose", "https://www.linkedin.com/in/raunak-80b45734a"]}}
   </script>
 </head>
@@ -53,7 +53,7 @@
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
     <nav class="nav-links" id="navLinks">
       <a href="#featured">Games</a>
-      <a href="#art">3D Art</a>
+      <a href="#art">3D art</a>
       <a href="#achievements">Achievements</a>
       <a href="#skills">Skills</a>
       <a href="#about">About</a>
@@ -81,15 +81,15 @@
     <section class="hero">
       <canvas id="starfield" aria-hidden="true"></canvas>
       <div class="hero-inner">
-        <p class="eyebrow" id="availBadge"><span class="pulse"></span><span id="availText">Open to gameplay programmer roles · from June 2027</span></p>
+        <p class="eyebrow" id="availBadge"><span class="pulse"></span><span id="availText">Open to gameplay programmer roles&nbsp;· from June&nbsp;2027</span></p>
         <h1 class="hero-title">
-          <span class="hero-hi">Hi, I'm <span data-bind="name">Raunak</span>.</span>
+          <span class="hero-hi">Hi, I’m <span data-bind="name">Raunak</span>.</span>
           <!-- screen readers get one stable sentence; the typed words are for the eyes only -->
           <span class="hero-role"><span class="vh" data-bind="typerSpoken">I build games, worlds, game systems and enemy AI in Unity, Unreal and Blender.</span><span aria-hidden="true">I build <span class="grad" id="typer">games</span><span class="caret">_</span></span></span>
         </h1>
         <!-- the text below is a no-JS fallback; js/main.js rewrites it from js/data.js -->
         <p class="hero-sub" data-bind="tagline">Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.</p>
-        <p class="hero-meta" id="heroMeta">B.Tech CSE (Data Science), Amity University · graduating 2027 · Gurugram, India · open to Delhi NCR or relocation · Full-time from June 2027</p>
+        <p class="hero-meta" id="heroMeta">B.Tech CSE (Data Science), Amity University&nbsp;· graduating 2027&nbsp;· Gurugram, India&nbsp;· open to Delhi NCR or relocation&nbsp;· Full-time from June&nbsp;2027</p>
         <div class="hero-actions">
           <a href="#featured" class="btn btn-primary"><span>See my projects <span aria-hidden="true">↓</span></span></a>
           <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf" class="btn btn-ghost" data-cv="Unity" target="_blank" rel="noopener"><span>Unity CV (PDF) <span aria-hidden="true">↗</span><span class="vh"> (new tab)</span></span></a>
@@ -102,10 +102,10 @@
           <a href="#unreal">Unreal C++ projects <span aria-hidden="true">↓</span></a>
         </p>
         <dl class="stats">
-          <div><dt id="statGamesLabel">Game projects · 1 original</dt><dd id="statGames" data-count="9">9</dd></div>
+          <div><dt id="statGamesLabel">Game projects&nbsp;· 1 original</dt><dd id="statGames" data-count="9">9</dd></div>
           <div><dt>1st place, Construct-a-thon</dt><dd data-count="3" data-suffix="×">3×</dd></div>
           <div><dt>B.Tech CSE, graduating</dt><dd>2027</dd></div>
-          <div><dt>Languages</dt><dd>C# · C++</dd></div>
+          <div><dt>Languages</dt><dd>C#&nbsp;· C++</dd></div>
         </dl>
       </div>
       <a href="#featured" class="scroll-hint" aria-hidden="true" tabindex="-1"><span></span></a>   <!-- a mouse shortcut; "See my projects" is the real link -->
@@ -130,10 +130,10 @@
 
     <!-- GAMES -->
     <section class="section" id="games" aria-labelledby="gamesTitle">
-      <div class="section-head" data-word="PLAY">
+      <div class="section-head" data-word="LIBRARY">   <!-- js/main.js switches it to PLAY once a game has a playable build -->
         <p class="kicker">projects</p>
         <h2 id="gamesTitle">Course projects</h2>
-        <p class="lead"><span id="gamesCount">Eight</span> games I built while following GameDev.tv's Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Source for every project is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren't included.</p>
+        <p class="lead"><span id="gamesCount">Eight</span> games I built while following GameDev.tv’s Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Source for every project is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren’t included.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter games">
         <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
@@ -155,7 +155,7 @@
           <div class="art-track" id="artTrack">
             <div class="section-head art-head">
               <p class="kicker">blender</p>
-              <h2 id="artTitle">3D Art</h2>
+              <h2 id="artTitle">3D art</h2>
               <p class="lead">Modelling, materials and lighting in Blender. Every scene here is built in code and rendered in Cycles.</p>
               <p class="art-hint" aria-hidden="true" data-nosnippet>keep scrolling <span>→</span></p>
             </div>
@@ -166,7 +166,7 @@
 
     <!-- ACHIEVEMENTS -->
     <section class="section" id="achievements" aria-labelledby="achTitle">
-      <div class="section-head" data-word="UNLOCKED">
+      <div class="section-head" data-word="RECORD">
         <p class="kicker">awards · events · leadership</p>
         <h2 id="achTitle">Achievements</h2>
         <p class="lead">Competitions, events and leadership.</p>
@@ -176,7 +176,7 @@
 
     <!-- SKILLS -->
     <section class="section" id="skills" aria-labelledby="skillsTitle">
-      <div class="section-head" data-word="TOOLKIT">
+      <div class="section-head" data-word="LOADOUT">
         <p class="kicker">toolkit</p>
         <h2 id="skillsTitle">Skills</h2>
       </div>
@@ -186,8 +186,8 @@
     <!-- JOURNEY -->
     <section class="section" id="journey" aria-labelledby="journeyTitle">
       <div class="section-head" data-word="QUEST LOG">
-        <p class="kicker">training</p>
-        <h2 id="journeyTitle">Learning Journey</h2>
+        <p class="kicker" id="journeyKicker">training</p>
+        <h2 id="journeyTitle">Learning journey</h2>
         <p class="lead">Structured courses. The course projects above came out of these.</p>
       </div>
       <ol class="timeline" id="timeline" role="list"></ol>
@@ -223,7 +223,7 @@
       <div class="contact">
         <p class="kicker press"><span aria-hidden="true">▶</span> PRESS START</p>
         <h2 id="contactTitle">Get in touch</h2>
-        <p class="lead" data-bind="contactLead">Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June 2027. Also up for game jams and collaborations.</p>
+        <p class="lead" data-bind="contactLead">Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June&nbsp;2027. Also up for game jams and collaborations.</p>
         <p class="contact-meta" id="contactMeta"></p>
         <div class="contact-links" id="contactLinks"></div>
         <p class="contact-note" id="contactNote"></p>
@@ -232,7 +232,8 @@
   </main>
 
   <footer class="footer">
-    <p>© <span id="year">2026</span> <span data-bind="name">Raunak</span> · Built by hand, hosted on GitHub Pages.</p>
+    <p class="stage-clear" id="stageClear"></p>   <!-- STAGE CLEAR and the page's counts, filled in by js/main.js -->
+    <p>© <span id="year">2026</span> <span data-bind="name">Raunak</span>&nbsp;· Static HTML, CSS and JavaScript&nbsp;· hosted on GitHub Pages.</p>
   </footer>
 
   <!-- MODAL -->
