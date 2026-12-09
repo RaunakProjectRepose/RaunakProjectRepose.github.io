@@ -7,7 +7,8 @@ Run from the repo root after adding or replacing an image (needs Pillow: pip ins
 
 - Every assets/screenshots/<game>/<name>.jpg|jpeg|png gets
   assets/screenshots/<game>/thumb/<name>-640.webp, -720.webp, -960.webp and -1280.webp
-  (720 is what a one-column card needs on a 2x phone).
+  (720 is what a one-column card needs on a 2x phone), plus -1920.webp when the source is at least 1920 px wide
+  (the featured project's wide banner and the project window's top image on high-density screens).
   js/main.js finds them by that naming rule; if one is missing the page falls back to the original file.
 - Every assets/art/<name>-card.jpg gets assets/art/<name>-card.webp at the same size, plus a 540 px wide
   assets/art/<name>-card-540.webp for the phone strip. ART's `image` stays the .jpg;
@@ -22,7 +23,8 @@ import sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WIDTHS = (640, 720, 960, 1280)   # js/main.js THUMB_W must list the same widths
+WIDTHS = (640, 720, 960, 1280, 1920)   # js/main.js THUMB_W must list the same widths
+LARGE_W = 1920   # written only from sources at least this wide (a smaller copy would just repeat the -1280 file)
 PIXEL_ART = {"tilevania"}   # folders of pixel art: downscale by whole steps with NEAREST so pixels stay crisp
 FORCE = "--force" in sys.argv
 
@@ -49,6 +51,8 @@ def screenshots():
             if fresh(src, out):
                 continue
             im = im or Image.open(src).convert("RGB")
+            if w >= LARGE_W and im.width < LARGE_W:
+                continue
             tw = min(w, im.width)
             th = round(im.height * tw / im.width)
             pixel = folder in PIXEL_ART and im.width % tw == 0
