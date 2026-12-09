@@ -23,8 +23,9 @@
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <!-- the on-page "Reduce motion" switch (js/main.js) applies before the first paint; the OS setting is handled in css/style.css -->
-  <script>try { if (localStorage.getItem("motion") === "reduce") document.documentElement.setAttribute("data-motion", "reduce"); } catch (e) {}</script>
+  <!-- "js" lets the CSS keep no-JavaScript visitors' menu and controls usable; the on-page "Reduce motion" switch (js/main.js)
+       applies before the first paint; the OS setting is handled in css/style.css -->
+  <script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("motion") === "reduce") document.documentElement.setAttribute("data-motion", "reduce"); } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- web fonts load without blocking the first paint (system fonts show until they arrive); noscript keeps them for no-JS visitors -->
@@ -52,12 +53,12 @@
     <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false" hidden><span class="mt-long">Reduce </span>motion</button>
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
     <nav class="nav-links" id="navLinks">
-      <a href="#featured">Games</a>
+      <a href="#featured">Projects</a>
       <a href="#art">3D art</a>
       <a href="#achievements">Achievements</a>
       <a href="#skills">Skills</a>
       <a href="#about">About</a>
-      <a href="#resume">Résumé</a>
+      <a href="#resume">CVs</a>
       <a href="#contact" class="nav-cta">Contact</a>
     </nav>
     <div class="xp" aria-hidden="true" data-nosnippet>
@@ -85,7 +86,7 @@
         <h1 class="hero-title">
           <span class="hero-hi">Hi, I’m <span data-bind="name">Raunak</span>.</span>
           <!-- screen readers get one stable sentence; the typed words are for the eyes only -->
-          <span class="hero-role"><span class="vh" data-bind="typerSpoken">I build games, worlds, game systems and enemy AI in Unity, Unreal and Blender.</span><span aria-hidden="true">I build <span class="grad" id="typer">games</span><span class="caret">_</span></span></span>
+          <span class="hero-role"><span class="vh" data-bind="typerSpoken">I build games, worlds, game systems and enemy AI in Unity and Unreal, and also work in Blender.</span><span aria-hidden="true">I build <span class="grad" id="typer">games</span><span class="caret">_</span></span></span>
         </h1>
         <!-- the text below is a no-JS fallback; js/main.js rewrites it from js/data.js -->
         <p class="hero-sub" data-bind="tagline">Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.</p>
@@ -112,7 +113,7 @@
     </section>
 
     <!-- FEATURED -->
-    <section class="section" id="featured" aria-labelledby="featuredTitle">
+    <section class="section" id="featured" aria-labelledby="featuredTitle" aria-label="Featured project">   <!-- the label is used until js/main.js draws the title -->
       <p class="kicker" id="featuredKicker">original work</p>
       <div class="featured" id="featuredCard"></div>
       <noscript>
@@ -120,7 +121,7 @@
           <p>This page draws its project cards with JavaScript. Without it, here are the essentials:</p>
           <ul>
             <li>CVs: <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf">Unity (C#) CV (PDF)</a> · <a href="assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf">Unreal Engine 5 (C++) CV (PDF)</a></li>
-            <li>Profiles: <a href="https://github.com/RaunakProjectRepose" rel="me">GitHub (source for every project)</a> · <a href="https://www.linkedin.com/in/raunak-80b45734a" rel="me">LinkedIn</a></li>
+            <li>Profiles: <a href="https://github.com/RaunakProjectRepose" rel="me">GitHub (source for every project listed here)</a> · <a href="https://www.linkedin.com/in/raunak-80b45734a" rel="me">LinkedIn</a></li>
             <li>Original project: <a href="https://github.com/RaunakProjectRepose/Project-Wanderer">Project Wanderer</a> (Unity 6, C#)</li>
             <li>GameDev.tv course projects: <a href="https://github.com/RaunakProjectRepose/SharpShooter-Prototype">SharpShooter</a>, <a href="https://github.com/RaunakProjectRepose/Battle-Blaster">Battle Blaster</a> (UE5 C++), <a href="https://github.com/RaunakProjectRepose/StarBlaster-ArcadeShooter">Star Blaster</a>, <a href="https://github.com/RaunakProjectRepose/RoyalRun-ProceduralRunner">Royal Run</a>, <a href="https://github.com/RaunakProjectRepose/Shooter-Sam">Shooter Sam</a> (UE5 C++), <a href="https://github.com/RaunakProjectRepose/GalaxyStrike-TimelineShooter">Galaxy Strike</a>, <a href="https://github.com/RaunakProjectRepose/TileVania-Extended">TileVania Extended</a>, <a href="https://github.com/RaunakProjectRepose/Obstacle-Assault">Obstacle Assault</a> (UE5 C++)</li>
           </ul>
@@ -133,7 +134,7 @@
       <div class="section-head" data-word="LIBRARY">   <!-- js/main.js switches it to PLAY once a game has a playable build -->
         <p class="kicker">projects</p>
         <h2 id="gamesTitle">Course projects</h2>
-        <p class="lead"><span id="gamesCount">Eight</span> games I built while following GameDev.tv’s Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Source for every project is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren’t included.</p>
+        <p class="lead"><span id="gamesCount">Eight</span> games I built while following GameDev.tv’s Unity 6 and Unreal Engine 5 C++ courses. Click a card for what I implemented and links to the key files. Each one’s source is on GitHub; the Unreal repos hold the C++ source, and some levels and marketplace assets aren’t included.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter games">
         <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
@@ -156,7 +157,7 @@
             <div class="section-head art-head">
               <p class="kicker">blender</p>
               <h2 id="artTitle">3D art</h2>
-              <p class="lead">Modelling, materials and lighting in Blender. Every scene here is built in code and rendered in Cycles.</p>
+              <p class="lead">Modeling, materials and lighting in Blender. Every scene here is built in code and rendered in Cycles.</p>
               <p class="art-hint" aria-hidden="true" data-nosnippet>keep scrolling <span>→</span></p>
             </div>
           </div>
@@ -169,7 +170,7 @@
       <div class="section-head" data-word="RECORD">
         <p class="kicker">awards · events · leadership</p>
         <h2 id="achTitle">Achievements</h2>
-        <p class="lead">Competitions, events and leadership.</p>
+        <p class="lead">Three Construct-a-thon wins in a row, a 2nd place at Script to Console, and the events and roles around them.</p>
       </div>
       <div class="ach-grid" id="achGrid"></div>
     </section>
@@ -187,8 +188,8 @@
     <section class="section" id="journey" aria-labelledby="journeyTitle">
       <div class="section-head" data-word="QUEST LOG">
         <p class="kicker" id="journeyKicker">training</p>
-        <h2 id="journeyTitle">Learning journey</h2>
-        <p class="lead">Structured courses. The course projects above came out of these.</p>
+        <h2 id="journeyTitle">Courses</h2>
+        <p class="lead">Where the course projects above were built.</p>
       </div>
       <ol class="timeline" id="timeline" role="list"></ol>
     </section>
@@ -211,8 +212,8 @@
     <section class="section" id="resume" aria-labelledby="resumeTitle">
       <div class="section-head center" data-word="SELECT">
         <p class="kicker">choose your build</p>
-        <h2 id="resumeTitle">Résumé</h2>
-        <p class="lead">The same one-page CV in two builds, ordered for the engine you hire for. Not sure which? Either works: only the order changes.</p>
+        <h2 id="resumeTitle">CVs</h2>
+        <p class="lead">The same one-page CV in two builds: the headline, summary and project order are tuned to the engine you hire for. Not sure which? Either works: both list the same projects.</p>
         <p class="contact-meta" id="resumeMeta"></p>
       </div>
       <div class="builds" id="builds"></div>
@@ -225,8 +226,15 @@
         <h2 id="contactTitle">Get in touch</h2>
         <p class="lead" data-bind="contactLead">Looking for a full-time junior gameplay programmer role (Unity or Unreal) from June&nbsp;2027. Also up for game jams and collaborations.</p>
         <p class="contact-meta" id="contactMeta"></p>
-        <div class="contact-links" id="contactLinks"></div>
-        <p class="contact-note" id="contactNote"></p>
+        <div class="contact-links" id="contactLinks">   <!-- js/main.js redraws these from js/data.js; the copy below is for visitors without JavaScript -->
+          <noscript>
+            <a class="btn btn-primary" href="https://www.linkedin.com/in/raunak-80b45734a" rel="me">Message me on LinkedIn</a>
+            <a class="btn btn-ghost" href="assets/resume/Raunak_Gameplay_Programmer_CV_Unity.pdf">Unity CV (PDF)</a>
+            <a class="btn btn-ghost" href="assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf">Unreal C++ CV (PDF)</a>
+            <a class="btn btn-ghost" href="https://github.com/RaunakProjectRepose" rel="me">GitHub</a>
+          </noscript>
+        </div>
+        <p class="contact-note" id="contactNote"><noscript>Email and phone are at the top of either CV.</noscript></p>
       </div>
     </section>
   </main>
@@ -247,7 +255,9 @@
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
-  <!-- if a script failed to arrive (patchy mobile data) the project cards never drew: show the noscript essentials instead -->
-  <script>if (!window.portfolioReady) { var ns = document.querySelector("#featured noscript"); if (ns) ns.insertAdjacentHTML("afterend", ns.textContent); }</script>
+  <!-- if a script failed to arrive (patchy mobile data) or stopped part-way, the project cards never drew or never faded in:
+       show the noscript essentials, and show anything still waiting to fade in -->
+  <script>if (!window.portfolioReady) { var ns = document.querySelector("#featured noscript"); if (ns) ns.insertAdjacentHTML("afterend", ns.textContent);
+    [].forEach.call(document.querySelectorAll(".reveal"), function (el) { el.classList.add("is-in"); }); }</script>
 </body>
 </html>

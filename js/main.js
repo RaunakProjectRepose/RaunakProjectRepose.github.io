@@ -60,7 +60,7 @@
   games.forEach((g, i) => { if (games.findIndex(x => x.id === g.id) !== i) warn(`two games share the id "${g.id}"`); });
   if (games.filter(g => g.featured).length > 1) warn("more than one game has featured: true; the first is featured, the others stay in the grid");
 
-  const byId = id => games.find(g => g.id === id);
+  const byId = id => games.find(g => g.id === id) || games.find(g => g.id.toLowerCase() === String(id).toLowerCase());   // a phone keyboard may capitalise a shared link
   const LANG = { Unity: "C#", Unreal: "C++" };
   const versionOf = engine => games.find(g => g.engine === engine && g.version)?.version || "";
   const engineTag = (engine, version) => {   // "UNITY 6 · C#" / "UE 5.6 · C++", from the project's exact engine version
@@ -98,7 +98,17 @@
   // a missing small copy falls back to the original file, and a missing original to the game's drawn cover
   document.addEventListener("error", e => {
     const i = e.target; if (!i || i.tagName !== "IMG") return;
-    const next = i.dataset.full || i.dataset.fallback; if (!next) return;
+    const next = i.dataset.full || i.dataset.fallback;
+    if (!next) {   // nothing left to try (a 3D-art card, a project image, a missing cover): a plain panel instead of a broken-image icon
+      const box = i.closest(".art a, .shots a, .modal-hero, .card-media, .featured-media");
+      if (box && !box.classList.contains("img-failed")) {
+        box.classList.add("img-failed");
+        const kinds = i.closest(".card, .featured")?.querySelectorAll(".card-kind, .media-kind") || [];
+        kinds.forEach(k => { k.textContent = "Image did not load"; });   // a card's caption band says it; elsewhere the panel does
+        box.insertAdjacentHTML("beforeend", `<span class="img-missing" aria-hidden="true">${kinds.length ? "" : "Image did not load"}</span>`);
+      }
+      return;
+    }
     const toCover = !i.dataset.full;
     delete i.dataset[toCover ? "fallback" : "full"];
     i.removeAttribute("srcset"); i.src = next;
@@ -237,6 +247,10 @@
   toggle?.addEventListener("click", () => setMenu(!menuOpen()));
   links?.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
   nav?.addEventListener("focusout", e => { if (menuOpen() && e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false); });   // Tab out of the menu closes it
+  // a tap outside the bar, or scrolling the page, closes it too (iOS doesn't move focus on a tap, so focusout alone never fires);
+  // a keyboard user scrolling with focus inside the menu keeps it open
+  document.addEventListener("pointerdown", e => { if (menuOpen() && !nav?.contains(e.target)) setMenu(false); }, { passive: true });
+  addEventListener("scroll", () => { if (menuOpen() && !links.contains(document.activeElement)) setMenu(false); }, { passive: true });
 
   /* ---------- the "Reduce motion" switch (hidden when the OS already asks for reduced motion) ---------- */
   const motionBtn = $("#motionToggle");
@@ -430,12 +444,13 @@
           <h3>Images</h3>
           ${g.shotsNote && shots.length ? `<p class="shots-note">${esc(g.shotsNote)}</p>` : ""}
           ${shots.length ? `<div class="shots">${shots.map((s, i) => `<a href="${url(s.src)}" ${ext}>${imgTag(s.src, altFor(g, s, i + 1), { sizes: SIZES.shot })}${vh(NEW_TAB)}</a>`).join("")}</div>`
-            : `<p class="shots-empty">Gameplay captures coming soon.</p>`}
+            : `<p class="shots-empty">No images yet: the source and key files are linked above.</p>`}
         </div>
       </div>`;
   };
   let openId = null, lastFocus = null, pushed = false, backPending = false;
   const behind = () => [$(".skip"), nav, $("main"), $(".footer")].filter(Boolean);   // made inert while the dialog is open
+  const NO_INERT = !("inert" in HTMLElement.prototype);   // older browsers: the page behind is hidden from screen readers instead
   const mcard = modal && $(".modal-card", modal);
   const finishClose = () => {   // the end of the exit: hide the dialog and empty it
     clearTimeout(closeT); closeT = 0;
@@ -445,6 +460,7 @@
   };
   const open = (id, push = true) => {
     const g = byId(id); if (!g || !modal || !mbody) return false;
+    id = g.id;
     if (closing) finishClose();   // reopened during the exit: start clean
     if (openId !== id) {
       const swap = isOpen() && !reduce;   // project to project (Back/Forward): a quick cross-fade instead of a hard cut
@@ -457,7 +473,8 @@
       lastFocus = document.activeElement;
       modal.hidden = false;
       document.documentElement.style.overflow = "hidden";   // lock the root: html's overflow-x: clip means body's overflow would not reach the viewport
-      behind().forEach(el => el.setAttribute("inert", ""));
+      root.classList.add("modal-open");   // printing with a project open prints that project (css @media print)
+      behind().forEach(el => { el.setAttribute("inert", ""); if (NO_INERT) el.setAttribute("aria-hidden", "true"); });
     }
     openId = id;
     document.title = P.name ? `${g.title} — ${P.name}` : g.title;
@@ -471,7 +488,8 @@
   const hideModal = () => {
     if (!isOpen()) return;
     const id = openId;
-    behind().forEach(el => el.removeAttribute("inert"));
+    behind().forEach(el => { el.removeAttribute("inert"); if (NO_INERT) el.removeAttribute("aria-hidden"); });
+    root.classList.remove("modal-open");
     openId = null; pushed = false;
     if (reduce || modal.hidden) { modal.hidden = true; mbody.innerHTML = ""; }
     else { closing = true; modal.classList.add("is-closing"); closeT = setTimeout(finishClose, 180); }   // a short fade and drop (css .modal.is-closing), then hidden
@@ -491,11 +509,20 @@
     else history.replaceState(null, "", here() + filterHash());
   };
   const route = () => {   // #game/<id> opens a project; #unity / #unreal / #2d / #3d filter the grid; anything else closes the modal
-    const h = location.hash, deep = h.match(/^#game\/([\w-]+)/), f = hashFilter(h), quiet = backPending || isOpen();
+    const h = location.hash, deep = h.match(/^#game\/([\w-]+)/i), f = hashFilter(h), quiet = backPending || isOpen();
     backPending = false;
-    if (deep && open(deep[1], false)) return;
+    if (deep && open(deep[1], false)) {
+      if (deep[1] !== openId) history.replaceState(history.state, "", `${here()}#game/${openId}`);   // the link's spelling of the id
+      return;
+    }
     hideModal();
+    if (deep && games.length) { lost(deep[1]); return; }
     if (f) (quiet ? applyFilter : showFilter)(f);   // coming back from a modal re-applies the filter without jumping
+  };
+  const lost = id => {   // an old or mistyped project link: say so, and land on the projects instead of nowhere
+    history.replaceState(null, "", `${here()}#featured`);
+    const sec = $("#featured"); if (sec?.scrollIntoView) instantly(() => sec.scrollIntoView());
+    notice(`<b>NOT FOUND</b> There’s no project called “${esc(id)}” here. These are all of them.`);
   };
   addEventListener("hashchange", route);
   // "Copy link": the project's share address (…/#game/<id>). Without clipboard access the address is shown, to copy by hand
@@ -630,7 +657,7 @@
       <div class="ach-body">
         <h3>${esc(a.title)}</h3>
         ${lab(a) !== a.title ? `<span class="ach-label">${esc(lab(a))}</span>` : ""}
-        <p>${esc(a.detail)}</p>
+        ${a.detail ? `<p>${esc(a.detail)}</p>` : ""}
       </div>
       ${a.when ? `<span class="ach-when">${esc(a.when)}</span>` : ""}
     </article>`).join("");
@@ -694,8 +721,9 @@
       if (dx) c.style.setProperty("--dx", `${dx}px`); else c.style.removeProperty("--dx");
     });
   });
-  if (typeof IntersectionObserver === "undefined") reveals.forEach(el => el.classList.add("is-in"));
-  else {
+  const showAll = () => reveals.forEach(el => el.classList.add("is-in"));
+  if (typeof IntersectionObserver === "undefined") showAll();
+  else try {
     const io = new IntersectionObserver(es => {
       const ins = es.filter(e => e.isIntersecting).map(e => e.target).sort((a, b) => docTop(a) - docTop(b) || a.offsetLeft - b.offsetLeft);
       ins.forEach((el, k) => {
@@ -710,7 +738,7 @@
       });
     }, { rootMargin: "0px 0px -8% 0px" });
     reveals.forEach(el => io.observe(el));
-  }
+  } catch (e) { console.error("[portfolio] the scroll-in reveals failed, so everything is shown at once:", e); showAll(); }   // never leave a section invisible
 
   /* ---------- stat counters ---------- */
   const statsEl = $(".stats");
@@ -747,7 +775,7 @@
   const ART_SPEED = 1.6;   // px of sideways gallery travel per px of vertical scroll
   const TL_NODE = 24;      // px from a quest-log item's top to its node (.tl::before top: 22px)
   let travel = 0, lastY = scrollY, runStop = 0, raf = 0, xpW = 0, runW = 0, cardGeo = [], tlTops = [], heroSpare = 0;
-  let tickAt = [], tlCap = 1, lastFrameT = 0, runPace = "";
+  let tickAt = [], tlCap = 1, lastFrameT = 0, runPace = "", printing = false;
   const lastDone = tlItems.map(li => !li.classList.contains("is-progress")).lastIndexOf(true);   // the quest log's last completed course
 
   const layout = () => {   // measurements that only change on resize, font load or layout: cached for frame()
@@ -758,7 +786,7 @@
     // phones and touch screens skip the per-frame image parallax and sliding words: less work per frame, nothing lost
     const wasLite = lite; lite = !canHover || innerWidth < 760;
     if (lite && !wasLite) { [featImg, ...pImgs].forEach(i => i?.style.removeProperty("--py")); bgWords.forEach(w => { w.style.transform = ""; }); }
-    pinned = !reduce && !!(pin && track && artSec) && innerWidth >= 760 && innerHeight >= 520;   // 760 = the CSS breakpoint where the art row becomes a phone strip
+    pinned = !reduce && !printing && !!(pin && track && artSec) && innerWidth >= 760 && innerHeight >= 520;   // 760 = the CSS breakpoint where the art row becomes a phone strip
     artSec?.classList.toggle("is-pinned", pinned);
     if (!pinned) {
       if (pin) pin.style.height = ""; if (track) track.style.transform = "";
@@ -856,6 +884,9 @@
     if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; if (sizeStars() && (reduce || saveData)) paint(0, 0); layout(); kick(); });
   });
   addEventListener("load", () => { layout(); kick(); });
+  // printing (or "Save as PDF"): unpin the gallery for the print layout, and put it back afterwards
+  addEventListener("beforeprint", () => { printing = true; layout(); });
+  addEventListener("afterprint", () => { printing = false; layout(); kick(); });
   document.fonts?.ready?.then(() => { layout(); kick(); });
 
   // keyboard focus inside the pinned gallery scrolls the page (in one step) until that card is in view
@@ -919,19 +950,17 @@
 
   /* ---------- secrets: a hello in the console, and ↑ ↑ ↓ ↓ ← → ← → B A on the page ---------- */
   if (haveData) console.info("%c▶ PLAYER 2 HAS ENTERED THE CONSOLE", "font: 600 13px monospace; color: #7dffb3",
-    `\nNo framework, no build step: plain HTML, CSS and JavaScript.${P.links.github ? `\nSource for every game: ${P.links.github}` : ""}\npsst: try ↑ ↑ ↓ ↓ ← → ← → B A on the page.`);
+    `\nNo framework, no build step: plain HTML, CSS and JavaScript.${P.links.github ? `\nSource for the projects on this page: ${P.links.github}` : ""}\npsst: try ↑ ↑ ↓ ↓ ← → ← → B A on the page.`);
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   const toast = document.createElement("p");   // a polite status message, never focused; empty while hidden
   toast.className = "toast"; toast.id = "toast"; toast.setAttribute("role", "status"); document.body.append(toast);
   let kPos = 0, toastT = 0;
   const hideToast = () => { clearTimeout(toastT); toast.classList.remove("is-on"); toastT = setTimeout(() => { toast.textContent = ""; }, 300); };
+  const notice = (html, ms = 6000) => { clearTimeout(toastT); toast.innerHTML = html; toast.classList.add("is-on"); toastT = setTimeout(hideToast, ms); };   // shown, never focused
   const secret = () => {   // the warp is motion: under reduced motion (or Data Saver) only the message shows
     const warpNow = !reduce && starsOn();
     if (!reduce && !saveData) { burstUntil = performance.now() + 1200; warpTarget = 1; startStars(); }
-    clearTimeout(toastT);
-    toast.innerHTML = `<b>SECRET FOUND</b> ${warpNow ? "Warp drive engaged." : "Cheat code accepted."} No extra lives here, but every game’s source is on GitHub.`;
-    toast.classList.add("is-on");
-    toastT = setTimeout(hideToast, 6000);
+    notice(`<b>SECRET FOUND</b> ${warpNow ? "Warp drive engaged." : "Cheat code accepted."} No extra lives here, but every project shown here has its source on GitHub.`);
   };
   document.addEventListener("keydown", e => {   // never blocks a key: the arrows still scroll
     if (e.key === "Escape" && toast.classList.contains("is-on")) { hideToast(); return; }

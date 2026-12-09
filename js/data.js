@@ -12,7 +12,7 @@ const PROFILE = {
   role: "Gameplay Programmer (Unity C# · Unreal Engine 5 C++)",   // used in the browser tab title
   tagline: "Gameplay programmer building worlds in Unity (C#) and Unreal Engine 5 (C++), with a 3D art toolkit in Blender.",
   typer: ["games", "worlds", "game systems", "enemy AI", "in Unity", "in Unreal", "in Blender"],   // "I build …" in the hero; keep each short (two lines at most on a phone)
-  typerSpoken: "I build games, worlds, game systems and enemy AI in Unity, Unreal and Blender.",   // what screen readers hear instead of the typing words: keep it in step with `typer`
+  typerSpoken: "I build games, worlds, game systems and enemy AI in Unity and Unreal, and also work in Blender.",   // what screen readers hear instead of the typing words: keep it in step with `typer`
   badge: "Open to gameplay programmer roles",   // hero badge, followed by "· <month year>" from `availability`
   location: "Gurugram, India · On-site in Delhi NCR or relocating (India & abroad)",
   locationShort: "Gurugram, India · open to Delhi NCR or relocation",   // hero logistics line
@@ -41,9 +41,9 @@ const PROFILE = {
       file: "assets/resume/Raunak_Gameplay_Programmer_CV_Unreal_CPP.pdf", size: "49 KB" }
   ],
   about: [
-    "I’m a gameplay programmer working in Unity (C#) and Unreal Engine 5 (C++). This site shows {games} of my game projects: Project Wanderer, my own Unity 6 survival-crafting game, and {courseGames} of the nine projects I built in GameDev.tv’s Unity and Unreal Engine 5 C++ courses, from 2D platformers and arcade shooters to a first-person arena shooter, a procedural endless runner and a third-person shooter with Behavior Tree AI.",
+    "I’m a gameplay programmer working in Unity (C#) and Unreal Engine 5 (C++). This site shows Project Wanderer, my own Unity 6 survival-crafting game, and {courseGames} of the nine projects I built in GameDev.tv’s Unity and Unreal Engine 5 C++ courses. They range from 2D platformers and arcade shooters to a first-person arena shooter, a procedural endless runner and a third-person shooter with Behavior Tree AI.",
     "Wanderer is where I’ve gone deepest: a seeded world generator, ScriptableObject items, tools and recipes, and a JSON save system that rebuilds items by name, written up day by day in an 18-day dev log. In the Unreal course I wrote a C++ pawn hierarchy with a shared health component, and enemy AI with custom C++ Behavior Tree nodes. I also model and texture my own assets in Blender, so I can take an idea from blockout to playable.",
-    "I study Computer Science & Engineering (Data Science) at Amity University Uttar Pradesh, graduating in 2027, and I have won 1st place at Construct-a-thon, the university’s game development competition, three years running. I’m looking for a full-time junior gameplay programmer role from June 2027."
+    "I study Computer Science & Engineering (Data Science) at Amity University Uttar Pradesh, graduating in 2027, and I have won 1st place at Construct-a-thon, a university game development competition, three years running."
   ]
 };
 
@@ -91,7 +91,7 @@ const GAMES = [
       "Recipe-driven crafting on ScriptableObject items, tools and placeables, with Stone → Iron tool tiers",
       "JSON save/load (JsonUtility) for inventory, tool durability, chest contents and world time",
       "IInteractable raycast interaction: tool-type damage on resource nodes, which respawn on a coroutine timer",
-      "Inventory + hotbar with stacking, tool durability and breakage",
+      "Inventory and hotbar with stacking, tool durability and breakage",
       "Placeable storage chests with a placement preview and shift-click transfers",
       "Dynamic day/night cycle with moving sun, sunrise/sunset lighting and in-game clock",
       "Game feel: pitch-varied hit sounds through a singleton AudioManager, floating pickup text and notifications"
@@ -117,9 +117,9 @@ const GAMES = [
     mediaKind: "Blender render · not in-game",
     play: "", video: "", screenshots: [
       { src: "assets/screenshots/wanderer/world.jpg", alt: "Seed 12345 at sunrise: low-poly trees, rocks and bushes on grassland below mountains, with a chest, a campfire and a log in front" },
-      { src: "assets/screenshots/wanderer/chest-ui.jpg", alt: "The inventory, chest and hotbar overlay above an open chest by a campfire. Inventory: Wood 23, Stone 14, Fiber 9, Iron Ore 4, Chest 1, Campfire 1. Chest, 7 / 20: Wood 99, Wood 61, Stone 99, Stone 37, Iron Ore 26, Fiber 48, Campfire 2. Hotbar durability: Hand 25/25, Stone Axe 9/25, Stone Pickaxe 4/25, Iron Axe 46/50 (selected), Iron Pickaxe 31/50" },
+      { src: "assets/screenshots/wanderer/chest-ui.jpg", alt: "The inventory, chest and hotbar overlay above an open chest by a campfire, filled with sample items. Inventory: Wood 23, Stone 14, Fiber 9, Iron Ore 4, Chest 1, Campfire 1. Chest, 7 / 20: Wood 99, Wood 61, Stone 99, Stone 37, Iron Ore 26, Fiber 48, Campfire 2. Hotbar durability: Hand 25/25, Stone Axe 9/25, Stone Pickaxe 4/25, Iron Axe 46/50 (selected), Iron Pickaxe 31/50" },
       { src: "assets/screenshots/wanderer/seeds.jpg", alt: "Chart, One world generator, three seeds: WorldGenerator.cs re-run with Unity’s Random tries 50 trees, 30 rocks, 15 iron veins and 40 bushes in a 100 × 100 m area and keeps a spot only if it is at least 7 m from everything placed before. Seed 12345 (scene default): 61 placed, 32 trees, 11 rocks, 5 iron, 13 bushes. Seed 2024: 67 placed, 35 trees, 13 rocks, 7 iron, 12 bushes. Seed 777: 69 placed, 41 trees, 12 rocks, 6 iron, 10 bushes. Same camera and 10:00 light for all three" }],
-    shotsNote: "Renders made in Blender for this page, not in-game captures. The trees, rocks, iron veins and bushes stand exactly where the project’s WorldGenerator places them (its code re-run with Unity’s Random: seed 12345 in the first two images, three seeds side by side in the third), and the sun angle follows its DayNightController (07:00 in the first two, 10:00 in the third). The low-poly models, grass, campfire and lighting were made in Blender for this page: in the project the trees, rocks, iron veins, bushes and chest are still placeholder cubes, and the campfire is a craftable item rather than a placed object. The inventory, chest and hotbar overlay is laid out from the UI prefabs and scripts (5-column slot grids, the “7 / 20” chest capacity, durability shown green, yellow or red); item names stand in for icons, which the project doesn’t have yet."
+    shotsNote: "Renders made in Blender for this page, not in-game captures. The trees, rocks, iron veins and bushes stand exactly where the project’s WorldGenerator places them (its code re-run with Unity’s Random: seed 12345 in the first two images, three seeds side by side in the third), and the sun angle follows its DayNightController (07:00 in the first two, 10:00 in the third). The low-poly models, grass, campfire and lighting were made in Blender for this page: in the project the trees, rocks, iron veins, bushes and chest are still placeholder cubes, and the campfire is a craftable item rather than a placed object. The inventory, chest and hotbar overlay is laid out from the UI prefabs and scripts (5-column slot grids, the “7 / 20” chest capacity, durability shown green, yellow or red); item names stand in for icons, which the project doesn’t have yet. The item counts and durabilities are sample values chosen for the picture, not a saved game."
   },
   {
     id: "sharpshooter",
@@ -132,9 +132,10 @@ const GAMES = [
     cover: "assets/covers/sharpshooter.svg",
     accent: "#ff5a5a",
     blurb: "A first-person arena shooter: survive robots that chase you down and turrets that track you, with a pistol, machine gun and sniper.",
+    scope: "14 C# scripts (about 500 lines) · first-person controller from Unity’s Starter Assets",
     features: [
       "Three weapons defined as WeaponSO ScriptableObjects (pistol, machine gun, zoomable sniper)",
-      "Weapon & ammo pickups with active-weapon swapping",
+      "Weapon and ammo pickups with active-weapon swapping",
       "Spawn gates that pour robot enemies into the arena",
       "Robots that chase the player with a NavMeshAgent",
       "Turrets that track the player and fire projectiles on a coroutine timer",
@@ -145,9 +146,9 @@ const GAMES = [
     repo: "https://github.com/RaunakProjectRepose/SharpShooter-Prototype",
     mediaKind: "Blender render · not in-game",
     play: "", video: "", screenshots: [
-      { src: "assets/screenshots/sharpshooter/1.jpg", alt: "First-person view, gun at the right edge: a glowing purple robot in a grey room lined with pipes and glowing green plants" },
+      { src: "assets/screenshots/sharpshooter/1.jpg", alt: "First-person view, gun at the right edge: a glowing purple robot in a gray room lined with pipes and glowing green plants" },
       { src: "assets/screenshots/sharpshooter/2.jpg", alt: "A turret on top of a ramp in a dim room lit purple, with glowing green plants on the floor" },
-      { src: "assets/screenshots/sharpshooter/3.jpg", alt: "A grey industrial hall: stacked pipes under a walkway, a turret on the walkway and white pipe arches above" }],
+      { src: "assets/screenshots/sharpshooter/3.jpg", alt: "A gray industrial hall: stacked pipes under a walkway, a turret on the walkway and white pipe arches above" }],
     shotsNote: "Rendered in Blender from the project’s own level, meshes, materials and lights. Robots and weapons placed from the project’s prefabs."
   },
   {
@@ -161,8 +162,9 @@ const GAMES = [
     cover: "assets/covers/battle-blaster.svg",
     accent: "#ffb347",
     blurb: "A tank combat game in Unreal Engine 5 C++: drive, aim the turret and destroy the enemy towers before they destroy you. Built on a pawn class hierarchy, a shared health component and GameMode/GameInstance level flow.",
+    scope: "8 C++ classes (about 950 lines, headers included)",
     features: [
-      "ABasePawn C++ base class shared by the player ATank and enemy ATowers: turret aim eased with FMath::RInterpTo, projectile firing, destruction effects",
+      "ABasePawn C++ base class shared by the player’s ATank and the enemy ATower pawns: turret aim eased with FMath::RInterpTo, projectile firing, destruction effects",
       "Tank driving through Enhanced Input (mapping context + Move/Turn/Fire bindings), with the turret aimed at GetHitResultUnderCursor",
       "AProjectile binds OnComponentHit and deals damage with UGameplayStatics::ApplyDamage, skipping its owner",
       "UHealth UActorComponent used by the tank and the towers: binds its owner’s OnTakeAnyDamage and reports deaths to the GameMode",
@@ -178,10 +180,10 @@ const GAMES = [
     repo: "https://github.com/RaunakProjectRepose/Battle-Blaster",
     mediaKind: "Blender render · not in-game",
     play: "", video: "", screenshots: [
-      { src: "assets/screenshots/battle-blaster/1.jpg", alt: "Close-up of the orange tank on a grey grid floor, with blue enemy towers behind low walls" },
+      { src: "assets/screenshots/battle-blaster/1.jpg", alt: "Close-up of the orange tank on a gray grid floor, with blue enemy towers behind low walls" },
       { src: "assets/screenshots/battle-blaster/2.jpg", alt: "The tank seen from above and behind in an open corner of the walled arena" },
       { src: "assets/screenshots/battle-blaster/3.jpg", alt: "Angled overview of the level: a walled grid arena of low maze walls with blue towers spread across it" },
-      { src: "assets/screenshots/battle-blaster/4.jpg", alt: "Top-down map of the level: maze walls, towers spread across the arena and the tank near the centre" }],
+      { src: "assets/screenshots/battle-blaster/4.jpg", alt: "Top-down map of the level: maze walls, towers spread across the arena and the tank near the center" }],
     shotsNote: "Rendered in Blender from the project’s own levels, Blueprints, meshes and textures, read out of the Unreal .umap/.uasset files. The tank sits at the level’s PlayerStart (moved by hand in the close-up) with tower turrets aimed at it as in play. The gameplay view uses the tank’s own spring-arm camera."
   },
   {
@@ -194,11 +196,12 @@ const GAMES = [
     version: "Unity 6000.3.13f1",
     cover: "assets/covers/starblaster.svg",
     accent: "#c38bff",
-    blurb: "A retro vertical space shooter with ScriptableObject wave configs, path-following enemies and full arcade loop.",
+    blurb: "A retro vertical space shooter with ScriptableObject wave configs, path-following enemies and a full arcade loop.",
+    scope: "14 C# scripts (about 600 lines)",
     features: [
       "Wave system authored with WaveConfigSO ScriptableObjects (path, enemy types, spawn timing)",
       "Path-following enemy AI along waypoint routes",
-      "Player & AI shooters sharing one reusable Shooter component (useAI flag)",
+      "Player and AI shooters sharing one reusable Shooter component (useAI flag)",
       "Health, damage dealer and camera shake on hit",
       "Scrolling parallax background",
       "Main menu, score keeper and game-over flow with audio manager"
@@ -228,9 +231,10 @@ const GAMES = [
     cover: "assets/covers/royalrun.svg",
     accent: "#ffcf4d",
     blurb: "A 3D endless runner built on chunk-based procedural level generation, with a survival timer, speed pickups and checkpoints.",
+    scope: "14 C# scripts (about 600 lines)",
     features: [
       "Chunk-based level generator: chunks scroll toward the camera, and each one that passes behind it is destroyed and replaced by a new chunk ahead",
-      "Every 8th chunk is a checkpoint that adds 5 s to the survival timer and shortens the obstacle spawn interval",
+      "Every 8th chunk is a checkpoint that adds 5 seconds to the survival timer and shortens the obstacle spawn interval",
       "Per-chunk lane picking for fences, apples and coins",
       "Coroutine obstacle spawner with random positions and rotations",
       "Apple pickups that raise the scroll speed; coins that feed the score"
@@ -255,7 +259,8 @@ const GAMES = [
     version: "Unreal Engine 5.6",
     cover: "assets/covers/shooter-sam.svg",
     accent: "#ff9248",
-    blurb: "A third-person shooter in Unreal Engine 5, built on Epic’s Third Person C++ template: a C++ hitscan gun, health and death, and enemies run by a Behavior Tree with custom C++ nodes.",
+    blurb: "A third-person shooter in Unreal Engine 5, built on Epic’s Third Person C++ template: a C++ hitscan (instant-hit) gun, health and death, and enemies run by a Behavior Tree with custom C++ nodes.",
+    scope: "7 C++ classes of its own (about 500 lines, headers included)",
     features: [
       "Extended the template’s C++ character: health through an OnTakeAnyDamage handler, a death state that disables the capsule and calls DetachFromControllerPendingDestroy, and an AGun spawned at BeginPlay and attached to a WeaponSocket",
       "Hitscan AGun: a line trace from the owning controller’s viewpoint on a custom “Bullet” trace channel, then UGameplayStatics::ApplyDamage, with Niagara muzzle and impact effects",
@@ -272,8 +277,8 @@ const GAMES = [
     repo: "https://github.com/RaunakProjectRepose/Shooter-Sam",
     mediaKind: "Key art · not in-game",
     play: "", video: "", screenshots: [
-      { src: "assets/screenshots/shooter-sam/keyart.jpg", alt: "An armoured player seen from behind, firing a rifle down a lit sci-fi station corridor at two enemies by a door marked C-12" }],
-    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the game’s map and its marketplace character and rifle assets aren’t in the repo. It is styled after how this course project usually looks (a sci-fi station, an armoured player firing a hitscan rifle at AI enemies), using original procedural models."
+      { src: "assets/screenshots/shooter-sam/keyart.jpg", alt: "An armored player seen from behind, firing a rifle down a lit sci-fi station corridor at two enemies by a door marked C-12" }],
+    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the game’s map and its marketplace character and rifle assets aren’t in the repo. It is styled after how this course project usually looks (a sci-fi station, an armored player firing a hitscan rifle at AI enemies), using original procedural models."
   },
   {
     id: "galaxystrike",
@@ -286,6 +291,7 @@ const GAMES = [
     cover: "assets/covers/galaxystrike.svg",
     accent: "#4dd8ff",
     blurb: "A cinematic on-rails space shooter where Unity Timeline choreographs the flight path, enemy encounters and dialogue.",
+    scope: "8 C# scripts (about 250 lines)",
     features: [
       "Timeline-driven flight path and scripted enemy encounters",
       "Player ship movement with clamped screen bounds and roll/pitch feel",
@@ -315,6 +321,7 @@ const GAMES = [
     cover: "assets/covers/tilevania.svg",
     accent: "#ff8ad8",
     blurb: "A 2D action platformer across three tilemap levels, with ladder climbing, shooting, two enemy types and coin scoring.",
+    scope: "7 C# scripts (about 300 lines)",
     features: [
       "Responsive run, jump and ladder-climb controller",
       "Projectile combat against slow and fast enemy variants",
@@ -348,7 +355,8 @@ const GAMES = [
     version: "Unreal Engine 5.6",
     cover: "assets/covers/obstacle-assault.svg",
     accent: "#6fe3ff",
-    blurb: "My first Unreal Engine 5 C++ project: a 3D obstacle course of moving and rotating platforms.",
+    blurb: "A 3D obstacle course of moving and rotating platforms, focused on Unreal Engine 5 C++ fundamentals: an Actor class, UPROPERTY settings and frame-rate-independent movement in Tick.",
+    scope: "1 C++ class of its own, AMovingPlatform (about 100 lines with its header)",
     features: [
       "AMovingPlatform: PlatformVelocity and MoveDistance exposed through UPROPERTY; on reaching MoveDistance the platform snaps to the exact endpoint before reversing, so overshoot never builds up (logged with UE_LOG)",
       "Rotating obstacles driven by a RotationVelocity FRotator through AddActorLocalRotation"
@@ -374,7 +382,7 @@ const ART = [
     alt: "An open treasure chest glowing with gold coins beside a wooden barrel topped by a lantern, with red and blue potion bottles and loose coins on wooden planks" },
   { title: "Late-Night Dev Desk", note: "Blender · Cycles lighting & set dressing", image: "assets/art/desk-card.jpg",  full: "assets/art/desk.jpg",
     alt: "A desk at night: a laptop showing this site’s Battle Blaster render (the orange tank on its grid floor), a desk lamp, an open notebook and pencil, a crumpled paper ball and a mug, with blurred city lights through the window" },
-  { title: "Low-Poly Valley",   note: "Blender · Low-poly modelling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg",
+  { title: "Low-Poly Valley",   note: "Blender · Low-poly modeling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg",
     alt: "A low-poly mountain lake: a snowy peak above pine and autumn trees, a log cabin with a lit window and a smoking chimney, a small jetty, and rocks and flowers on the grass in front" }
 ];
 
@@ -383,17 +391,17 @@ const ART = [
 const ACHIEVEMENTS = [
   { icon: "trophy", tier: "gold", times: 3, title: "1st place · Construct-a-thon", detail: "University game development competition, won three years in a row.", when: "2024 · 2025 · 2026" },
   { icon: "medal", tier: "silver", title: "2nd place · Script to Console", detail: "Team game development competition.", when: "Feb 2025" },
-  { icon: "pad", tier: "event", title: "Techkriti 2026 · IIT Kanpur", detail: "Competed in the tech festival’s game development event.", when: "2026" },
-  { icon: "bolt", tier: "event", title: "Hackathons", detail: "Took part in Smart India Hackathon 2025, CyberCup 5.0 and Pixel Rush (Microsoft Tech Community).", when: "" },
+  { icon: "pad", tier: "event", title: "Techkriti 2026 · IIT Kanpur", detail: "The tech festival’s game development event.", when: "2026" },
+  { icon: "bolt", tier: "event", title: "Hackathons", detail: "Smart India Hackathon 2025, CyberCup 5.0 and Pixel Rush (Microsoft Tech Community).", when: "" },
   { icon: "flag", tier: "lead", title: "Leadership", detail: "Finance Head, AMIMUN 2026 (Model United Nations conference) · Student Advisor, AMIMUN 2027 · Class Representative for two years.", when: "" },
-  { icon: "tool", tier: "event", label: "Attended", title: "Game Development Workshop · IIT Delhi", detail: "Attended the hands-on workshop.", when: "" }
+  { icon: "tool", tier: "event", label: "Attended", title: "Game Development Workshop · IIT Delhi", detail: "", when: "" }
 ];
 
 /* Skills. An item can be a plain string or [label, link]; "#game/<id>" links open that project's details. */
 const SKILLS = [
-  { group: "Engines", items: ["Unity 6", "Unreal Engine 5", "Blender 4"] },
+  { group: "Engines", items: ["Unity 6", "Unreal Engine 5"] },
   { group: "Languages", items: ["C#", "C++", "Python", "HTML / CSS / JS"] },
-  { group: "Tools", items: ["Git & GitHub", "Visual Studio"] },
+  { group: "Tools", items: ["Git & GitHub", "Visual Studio", "Blender 4"] },
   { group: "Gameplay", items: [["Player controllers", "#game/tilevania"], ["Enemy AI", "#game/shooter-sam"], ["Combat & weapons", "#game/sharpshooter"],
                               ["Procedural generation", "#game/project-wanderer"], ["Save / load", "#game/project-wanderer"], ["Crafting & inventory", "#game/project-wanderer"]] },
   { group: "Unity (C#)", items: ["ScriptableObjects", "Coroutines", "Input System", "Physics raycasts", "NavMesh", "Timeline", "Cinemachine", "Animator", "TextMeshPro / uGUI", "Tilemaps"] },

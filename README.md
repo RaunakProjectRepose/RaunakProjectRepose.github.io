@@ -11,7 +11,7 @@ Almost everything lives in **`js/data.js`**; the page is drawn from it by `js/ma
 | Games: text, tech, links, screenshots, video, play link, course, key files | `GAMES` |
 | Blender renders (with `alt`: what each picture shows) | `ART` |
 | Achievements | `ACHIEVEMENTS` |
-| Skills, and the courses shown in the Learning Journey | `SKILLS`, `COURSES` |
+| Skills, and the courses shown in the Courses section (the quest log) | `SKILLS`, `COURSES` |
 
 - Empty fields (`""`) and empty lists are hidden on the site. A missing field never blanks the page: the browser console
   shows a `[portfolio] data.js: …` warning instead, so open DevTools after an edit.
@@ -38,6 +38,7 @@ The comment above `GAMES` in `js/data.js` is the reference; in short:
 ## Share a filtered view
 `…/#unreal` and `…/#unity` open the site with the games filtered to that engine; `…/#game/<id>` opens one project.
 The browser's Back button closes an open project, and its "Copy link" button copies that `…/#game/<id>` address.
+Ids match in any letter case; an old or mistyped `#game/<id>` lands on the projects with a short "not found" note.
 
 ## Add screenshots and video to a game
 Several games currently show Blender renders or key art, and their captions say so. Keep it that way: every image must say truthfully how it was made.
@@ -68,7 +69,10 @@ These copies of the data live in `index.html` and don't update themselves:
 - `<head>`: the title, the meta description (keep it under 160 characters; it counts the course projects), the `og:`/`twitter:` text,
   `og:image` (`assets/og/wanderer-1200x630.jpg`, a 1200×630 crop of a Wanderer render) and the JSON-LD block (education, awards, profile links).
 - The `<noscript>` block under the featured project: CV links and one repo link per game.
-- No-JavaScript fallbacks the script overwrites: hero badge, tagline, logistics line, stat labels, the games-section lead, contact lead.
+- No-JavaScript fallbacks the script overwrites: hero badge, tagline, logistics line, stat labels, the games-section lead, contact lead,
+  and the `<noscript>` contact buttons and note in the Contact section.
+- The Achievements lead ("Three Construct-a-thon wins in a row, a 2nd place at Script to Console…") and the CV lead
+  ("…the headline, summary and project order are tuned to the engine…"): check them against `ACHIEVEMENTS` and the PDFs.
   They use `&nbsp;` before "·" and inside "June&nbsp;2027" so a line never starts with "·" or splits a date; the script does the same
   for text from `js/data.js`. Write apostrophes and quotes curly (’ “ ”) in visible text.
 - The footer line ("Static HTML, CSS and JavaScript · hosted on GitHub Pages"); the STAGE CLEAR counts above it come from the data.
@@ -76,6 +80,8 @@ These copies of the data live in `index.html` and don't update themselves:
 - The hero heading's hidden sentence (`data-bind="typerSpoken"`): keep it the same as `PROFILE.typerSpoken`.
 - The CV sizes (`size: "49 KB"` in `PROFILE.resume`) whenever a PDF is replaced.
 - Prose numbers in `js/data.js` that are not tokens, e.g. "an 18-day dev log" and the CV leads' "nine GameDev.tv course projects".
+- Each game's `scope` counts ("14 C# scripts (about 500 lines)"): counted from the repo's `main` branch (C# files under
+  `Assets/Scripts`, or the C++ files in `Source/` without Epic's copyright header, with `wc -l`). Recount after a big change.
 
 ## Keep it fast
 - Images: always run `tools/make-thumbs.py` after adding one, and keep originals under ~400 KB.
@@ -112,6 +118,15 @@ below it must stay in step.
 | Smooth scrolling | in-page links | jumps farther than 1.5 screens are instant | instant |
 
 Test new effects with reduced motion on (DevTools → Rendering → Emulate `prefers-reduced-motion`, or the page's switch).
+On screens 500 px tall or less (landscape phones, 300–400 % zoom) the top bar, and the switch in it, scroll away with the page on
+purpose, so the bar never covers a third of the screen; the switch is back at the top of the page.
+
+Release checks that don't need a device:
+- Without JavaScript the menu links sit in the bar (no ☰), and Contact still has LinkedIn, GitHub and both CVs.
+- Print preview (or "Save as PDF") shows every section on white paper, the 3D art two to a row, and the profile and source addresses.
+  With a project open, only that project prints.
+- Older browsers get plain fallbacks: `overflow-x: hidden` before `clip` (on `<html>` only), a plain colour line before every
+  `color-mix()`, and `-webkit-` twins for `backdrop-filter`, `mask-image` and `user-select`. Keep them when editing those lines.
 
 Keyboard checks before publishing:
 - Tab from the top: skip link, name, Reduce motion, ☰ (narrow windows), menu links, hero buttons. Every stop shows a cyan ring, also over images.
