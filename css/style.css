@@ -189,8 +189,6 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.02em; line-height: 1.1
 .featured-body .badge-row { order: -1; }   /* read after the title, shown above it */
 .featured-body .card-blurb { font-size: var(--fs-body); color: var(--text-2); }   /* the summary leads; the bullets sit a step below it */
 .feat-scope { font-family: var(--mono); font-size: var(--fs-meta); color: var(--accent, var(--orange)); }
-.media-kind { position: absolute; left: 12px; bottom: 12px; z-index: 1; font-family: var(--mono); font-size: var(--fs-label); padding: 3px 8px; border-radius: var(--r-xs); background: rgba(9,10,13,.8); color: var(--text-2); border: 1px solid rgba(255,255,255,.12); pointer-events: none; }
-.featured-media .media-kind { top: 12px; bottom: auto; }   /* on the banner's sky, off the campfire and chest in front */
 .badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: var(--fs-label); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .badge-star { color: var(--green); border-color: rgba(148,216,106,.4); background: rgba(148,216,106,.08); }
 .badge-course { color: var(--text-2); border-color: var(--line-strong); background: rgba(255,255,255,.04); }   /* neutral: gold is kept for awards */
@@ -238,8 +236,6 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.02em; line-height: 1.1
 .engine-Unity { background: linear-gradient(rgba(255,255,255,.12) 0 0), rgba(9,10,13,.72); color: var(--unity); border: 1px solid rgba(255,255,255,.25); }
 .engine-Unreal { background: linear-gradient(rgba(139,108,255,.18) 0 0), rgba(9,10,13,.72); color: #d1c4ff; border: 1px solid rgba(167,139,255,.45); }
 .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-wrap: anywhere; }
-/* how the image was made: a caption band right under the picture (off the subject), shown first, read in the facts line */
-.card-kind { order: -1; margin: -18px -20px 4px; padding: 6px 20px 7px; font-family: var(--mono); font-size: var(--fs-label); color: var(--text-2); background: rgba(9,10,13,.55); border-bottom: 1px solid var(--line); }
 .card-title { font-size: var(--fs-h3); font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; text-wrap: balance; }
 .card-genre { font-family: var(--mono); font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
 .card-blurb { color: var(--muted); font-size: var(--fs-small); flex: 1; text-wrap: pretty; }
@@ -732,7 +728,7 @@ section[tabindex="-1"]:focus { outline: none; }
 @media (prefers-contrast: more) {
   :root { --muted: var(--text-2); --line: rgba(170, 180, 195, .6); --line-strong: rgba(200, 208, 220, .85); }
   body::before, .bgword, .build-glyph { display: none; }
-  .media-kind, .engine-tag, .card-kind { background: #0b0c0f; }
+  .engine-tag { background: #0b0c0f; }
 }
 
 /* ---------- PRINT (and "Save as PDF") ----------
@@ -752,7 +748,7 @@ section[tabindex="-1"]:focus { outline: none; }
   .reveal, .card.reveal, .ach.reveal, .build.reveal, .skill li { opacity: 1 !important; transform: none !important; }
   .featured, .card { transform: none !important; opacity: 1 !important; }
   .featured-media img, .card-media img { translate: none !important; scale: 1 !important; }
-  .media-kind, .engine-tag { background: #fff !important; }   /* tags that sit on a picture stay readable */
+  .engine-tag { background: #fff !important; }   /* tags that sit on a picture stay readable */
   .btn, .chip { border: 1px solid #999 !important; }
   .timeline::before { background: #bbb !important; opacity: 1; }
   .card, .ach, .build, .skill, .tl, .deep-item, .featured, .art, .contact, .stats { break-inside: avoid; }

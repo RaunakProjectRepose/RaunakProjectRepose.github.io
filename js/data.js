@@ -61,11 +61,11 @@ const PROFILE = {
    - accent:    the project window's colour (cards use the engine colours); cover: drawn SVG shown when there are no images
    - focus:     the part of the card image the featured project's wide banner keeps (CSS object-position, e.g. "50% 75%")
    - scope, deepDive [{ title, file, text }], devlog { href, days, arc }: extra depth in the modal
-   - mediaKind: how the images were made, shown on the card image and in every image's alt text
+   - mediaKind: how the images were made: added to every image's alt text and read to screen readers on the card (not shown on screen)
    - screenshots: { src, alt } per image. `alt` says what the image shows (screen readers read it; keep it to what is really
                 in the picture); the page adds "(<mediaKind>)" after it, so it always says how the image was made.
                 An image made a different way adds its own kind: { src, alt, kind: "In-game capture" }. A plain path also works.
-   - thumb:     a different image for the card (defaults to the first screenshot); shotsNote: caption above the images
+   - thumb:     a different image for the card (defaults to the first screenshot); shotsNote: one short sentence above the images in the project window
    - code:      [label, path in the repo] key files, linked at github.com/<repo>/blob/main/<path>
    - codeNote:  one line about what in the repo is mine and what isn't
    - play / playKind ("web" | "download"), video (YouTube link or an .mp4/.webm path)
@@ -119,7 +119,7 @@ const GAMES = [
       { src: "assets/screenshots/wanderer/world.jpg", alt: "Seed 12345 at sunrise: low-poly trees, rocks and bushes on grassland below mountains, with a chest, a campfire and a log in front" },
       { src: "assets/screenshots/wanderer/chest-ui.jpg", alt: "The inventory, chest and hotbar overlay above an open chest by a campfire, filled with sample items. Inventory: Wood 23, Stone 14, Fiber 9, Iron Ore 4, Chest 1, Campfire 1. Chest, 7 / 20: Wood 99, Wood 61, Stone 99, Stone 37, Iron Ore 26, Fiber 48, Campfire 2. Hotbar durability: Hand 25/25, Stone Axe 9/25, Stone Pickaxe 4/25, Iron Axe 46/50 (selected), Iron Pickaxe 31/50" },
       { src: "assets/screenshots/wanderer/seeds.jpg", alt: "Chart, One world generator, three seeds: WorldGenerator.cs re-run with Unity’s Random tries 50 trees, 30 rocks, 15 iron veins and 40 bushes in a 100 × 100 m area and keeps a spot only if it is at least 7 m from everything placed before. Seed 12345 (scene default): 61 placed, 32 trees, 11 rocks, 5 iron, 13 bushes. Seed 2024: 67 placed, 35 trees, 13 rocks, 7 iron, 12 bushes. Seed 777: 69 placed, 41 trees, 12 rocks, 6 iron, 10 bushes. Same camera and 10:00 light for all three" }],
-    shotsNote: "Renders made in Blender for this page, not in-game captures. The trees, rocks, iron veins and bushes stand exactly where the project’s WorldGenerator places them (its code re-run with Unity’s Random: seed 12345 in the first two images, three seeds side by side in the third), and the sun angle follows its DayNightController (07:00 in the first two, 10:00 in the third). The low-poly models, grass, campfire and lighting were made in Blender for this page: in the project the trees, rocks, iron veins, bushes and chest are still placeholder cubes, and the campfire is a craftable item rather than a placed object. The inventory, chest and hotbar overlay is laid out from the UI prefabs and scripts (5-column slot grids, the “7 / 20” chest capacity, durability shown green, yellow or red); item names stand in for icons, which the project doesn’t have yet. The item counts and durabilities are sample values chosen for the picture, not a saved game."
+    shotsNote: "Renders made in Blender from the project’s world generator and UI layout, not in-game captures; the item counts are sample values."
   },
   {
     id: "sharpshooter",
@@ -149,7 +149,7 @@ const GAMES = [
       { src: "assets/screenshots/sharpshooter/1.jpg", alt: "First-person view, gun at the right edge: a glowing purple robot in a gray room lined with pipes and glowing green plants" },
       { src: "assets/screenshots/sharpshooter/2.jpg", alt: "A turret on top of a ramp in a dim room lit purple, with glowing green plants on the floor" },
       { src: "assets/screenshots/sharpshooter/3.jpg", alt: "A gray industrial hall: stacked pipes under a walkway, a turret on the walkway and white pipe arches above" }],
-    shotsNote: "Rendered in Blender from the project’s own level, meshes, materials and lights. Robots and weapons placed from the project’s prefabs."
+    shotsNote: "Rendered in Blender from the project’s own level, meshes and prefabs, not in-game captures."
   },
   {
     id: "battle-blaster",
@@ -184,7 +184,7 @@ const GAMES = [
       { src: "assets/screenshots/battle-blaster/2.jpg", alt: "The tank seen from above and behind in an open corner of the walled arena" },
       { src: "assets/screenshots/battle-blaster/3.jpg", alt: "Angled overview of the level: a walled grid arena of low maze walls with blue towers spread across it" },
       { src: "assets/screenshots/battle-blaster/4.jpg", alt: "Top-down map of the level: maze walls, towers spread across the arena and the tank near the center" }],
-    shotsNote: "Rendered in Blender from the project’s own levels, Blueprints, meshes and textures, read out of the Unreal .umap/.uasset files. The tank sits at the level’s PlayerStart (moved by hand in the close-up) with tower turrets aimed at it as in play. The gameplay view uses the tank’s own spring-arm camera."
+    shotsNote: "Rendered in Blender from the project’s own levels, meshes and textures, not in-game captures."
   },
   {
     id: "starblaster",
@@ -218,7 +218,7 @@ const GAMES = [
       { src: "assets/screenshots/starblaster/3.jpg", alt: "Portrait game view: an arc of gold enemy ships firing down at the player ship" },
       { src: "assets/screenshots/starblaster/vertical-1.jpg", alt: "Full portrait frame: the player ship below a cluster of red, gold and purple enemies" }],
     thumb: "assets/screenshots/starblaster/card.jpg",
-    shotsNote: "Composed from the project’s own sprites, enemy prefabs and wave path data. The first image is a landscape cover made from the same sprites; the others show the portrait game view."
+    shotsNote: "Composed from the project’s own sprites and wave paths, not in-game captures."
   },
   {
     id: "royalrun",
@@ -247,7 +247,7 @@ const GAMES = [
       { src: "assets/screenshots/royalrun/1.jpg", alt: "The King running away from the camera down a white stone road lined with lanterns, a coin and an apple ahead" },
       { src: "assets/screenshots/royalrun/2.jpg", alt: "High view along the track: lantern posts, fences, coins and apples set out in lanes" },
       { src: "assets/screenshots/royalrun/3.jpg", alt: "Side view of the King mid-stride beside a row of gold coins and a large red apple" }],
-    shotsNote: "Rendered in Blender from the project’s prefabs, materials, skybox and post-processing settings. The track is laid out by re-running the level generator’s chunk and pickup rules; the King’s run pose is set by hand."
+    shotsNote: "Rendered in Blender from the project’s prefabs and level-generator rules, not in-game captures."
   },
   {
     id: "shooter-sam",
@@ -278,7 +278,7 @@ const GAMES = [
     mediaKind: "Key art · not in-game",
     play: "", video: "", screenshots: [
       { src: "assets/screenshots/shooter-sam/keyart.jpg", alt: "An armored player seen from behind, firing a rifle down a lit sci-fi station corridor at two enemies by a door marked C-12" }],
-    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the game’s map and its marketplace character and rifle assets aren’t in the repo. It is styled after how this course project usually looks (a sci-fi station, an armored player firing a hitscan rifle at AI enemies), using original procedural models."
+    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the game’s map and assets aren’t in the repo."
   },
   {
     id: "galaxystrike",
@@ -308,7 +308,7 @@ const GAMES = [
       { src: "assets/screenshots/galaxystrike/1.jpg", alt: "The player ship from behind, flying low over forested hills between rocky cliffs under a dark blue sky" },
       { src: "assets/screenshots/galaxystrike/2.jpg", alt: "The ship banking past a tall cliff above the treetops" },
       { src: "assets/screenshots/galaxystrike/3.jpg", alt: "The ship deep in a dark canyon below tall peaks, small lights glowing among the trees" }],
-    shotsNote: "Rendered in Blender from the project’s terrain data, painted trees, skybox and fog. Each camera sits on the player’s recorded flight path from the Master Timeline; the ship is placed within its steering range."
+    shotsNote: "Rendered in Blender from the project’s terrain, skybox and recorded flight path, not in-game captures."
   },
   {
     id: "tilevania",
@@ -343,7 +343,7 @@ const GAMES = [
       { src: "assets/screenshots/tilevania/map-level1.jpg", alt: "Full map of Level 1: a winding cave loop with water pools, a ladder and the exit door at the bottom right" },
       { src: "assets/screenshots/tilevania/map-level2.jpg", alt: "Full map of Level 2: two long cave passages joined on the left, with water pools, coins, slimes and the exit door on the left" },
       { src: "assets/screenshots/tilevania/map-level3.jpg", alt: "Full map of Level 3: an S-shaped cave with a ladder on the left and the exit door at the top right" }],
-    shotsNote: "Rendered directly from the project’s scene and tilemap data. Last three images are full maps of Levels 1–3."
+    shotsNote: "Rendered from the project’s scene and tilemap data, not in-game captures; the last three are full maps of Levels 1–3."
   },
   {
     id: "obstacle-assault",
@@ -368,7 +368,7 @@ const GAMES = [
     mediaKind: "Key art · not in-game",
     play: "", video: "", screenshots: [
       { src: "assets/screenshots/obstacle-assault/keyart.jpg", alt: "A runner on a path of floating islands above the clouds, heading for glowing purple cubes, spinning disks and a small building on the far island" }],
-    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the repo holds the C++ source but no level. It is styled after how this course project usually looks (floating islands, glowing cube obstacles, spinning disks), and the cubes and disks move like the project’s MovingPlatform code: a set velocity that reverses after MoveDistance, and a fixed RotationVelocity."
+    shotsNote: "Key art made in Blender for this page, not an in-game screenshot: the repo has the C++ source but no level."
   }
 ];
 

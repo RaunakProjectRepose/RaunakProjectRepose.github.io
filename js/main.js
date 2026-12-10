@@ -103,21 +103,16 @@
       const box = i.closest(".art a, .shots a, .modal-hero, .card-media, .featured-media");
       if (box && !box.classList.contains("img-failed")) {
         box.classList.add("img-failed");
-        const kinds = i.closest(".card, .featured")?.querySelectorAll(".card-kind, .media-kind") || [];
-        kinds.forEach(k => { k.textContent = "Image did not load"; });   // a card's caption band says it; elsewhere the panel does
-        box.insertAdjacentHTML("beforeend", `<span class="img-missing" aria-hidden="true">${kinds.length ? "" : "Image did not load"}</span>`);
+        box.insertAdjacentHTML("beforeend", `<span class="img-missing" aria-hidden="true">Image did not load</span>`);
       }
       return;
     }
     const toCover = !i.dataset.full;
     delete i.dataset[toCover ? "fallback" : "full"];
     i.removeAttribute("srcset"); i.src = next;
-    if (toCover) {   // the drawn cover is not the render the caption describes, so the caption says what is shown instead
-      if (i.alt) i.alt = "Drawn cover image (the project image did not load)";
-      i.closest(".card, .featured")?.querySelectorAll(".card-kind, .media-kind").forEach(k => { k.textContent = "Drawn cover (the image did not load)"; });
-    }
+    if (toCover && i.alt) i.alt = "Drawn cover image (the project image did not load)";   // the cover is not the render the alt text describes
   }, true);
-  // screenshots: "path" or { src, alt } (made as described by the game's mediaKind), or { src, alt, kind } for an image made another way
+  // screenshots: "path" or { src, alt } (made as described by the game's mediaKind, which the alt text and screen readers get), or { src, alt, kind } for an image made another way
   const shotOf = (g, s) => (typeof s === "string" ? { src: s, alt: "", kind: g.mediaKind || "" } : { src: s?.src || "", alt: s?.alt || "", kind: s?.kind ?? g.mediaKind ?? "" });
   const cardShot = g => (g.thumb ? shotOf(g, g.thumb) : g.screenshots.length ? shotOf(g, g.screenshots[0]) : { src: g.cover || "", alt: "", kind: "" });
   // what the image shows, then how it was made: "Royal Run image 2: High view along the track … (Blender render · not in-game)"
@@ -436,7 +431,6 @@
     </div>
     <div class="featured-media" data-open="${esc(feat.id)}">
       ${imgTag(shot.src, altFor(feat, shot), { sizes: SIZES.feat, lazy: false, big: true, fallback: feat.cover, extra: (featLCP ? ' fetchpriority="high"' : "") + focus })}
-      ${shot.kind ? `<span class="media-kind" aria-hidden="true">${esc(shot.kind)}</span>` : ""}
     </div>`;
   });
 
@@ -454,7 +448,6 @@
       <div class="card-body">
         <h3 class="card-title"><a class="card-open" href="#game/${esc(g.id)}" data-open="${esc(g.id)}">${esc(g.title)}</a>${g.genre ? `<span class="card-genre"><span class="vh">, </span>${esc(g.genre)}</span>` : ""}</h3>
         ${facts || shot.kind ? `<p class="vh">${esc(facts)}${shot.kind ? `. Image: ${esc(shot.kind)}` : ""}.</p>` : ""}
-        ${shot.kind ? `<p class="card-kind" aria-hidden="true">${esc(shot.kind)}</p>` : ""}
         <p class="card-blurb">${esc(g.blurb)}</p>
         <div class="card-tech">${g.tech.filter(t => !TECH_SKIP.test(t)).slice(0, 4).map(t => `<span class="tech">${esc(t)}</span>`).join("")}</div>
         <div class="card-foot">${actions(g, "card")}</div>

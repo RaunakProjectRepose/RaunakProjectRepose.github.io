@@ -41,12 +41,12 @@ The browser's Back button closes an open project, and its "Copy link" button cop
 Ids match in any letter case; an old or mistyped `#game/<id>` lands on the projects with a short "not found" note.
 
 ## Add screenshots and video to a game
-Several games currently show Blender renders or key art, and their captions say so. Keep it that way: every image must say truthfully how it was made.
+Several games currently show Blender renders or key art, and their alt text and the one-line note in their project window say so. Keep it that way: every image must say truthfully how it was made (the card images carry no on-screen label).
 
 1. Capture 3–5 shots at 1920×1080 (Unity: maximise the Game view or use the Recorder package, or `tools/unity/PortfolioCapture.cs`;
    Unreal: `HighResShot 1920x1080` in the console). `tools/CAPTURE_PLAN.md` has a step-by-step plan.
 2. Save them as JPG (quality ~85, under ~400 KB) in `assets/screenshots/<folder>/` with **new** names, e.g. `capture-1.jpg`, `capture-2.jpg`.
-   Never overwrite the existing renders (`1.jpg`, `keyart.jpg`, `world.jpg` …): their captions describe how *they* were made.
+   Never overwrite the existing renders (`1.jpg`, `keyart.jpg`, `world.jpg` …): their notes and alt text describe how *they* were made.
 3. In `js/data.js`, add the paths to the game's `screenshots` and say what they are. Either mark each new one:
    ```js
    screenshots: [{ src: "assets/screenshots/royalrun/capture-1.jpg", alt: "The King running down a lane towards a row of coins", kind: "In-game capture" }, …],
