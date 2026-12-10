@@ -33,7 +33,7 @@
   let calm = store.get("motion") === "reduce";   // the switch; the inline script in <head> applies it before the first paint
   let reduce = reduceMQ.matches || calm;
   const canHover = matchMedia("(hover: hover)").matches, coarse = matchMedia("(pointer: coarse)").matches;
-  const saveData = !!navigator.connection?.saveData;   // Data Saver on: the starfield is painted once, like under reduced motion
+  const saveData = !!navigator.connection?.saveData;   // Data Saver on: the hero viewport is painted once, like under reduced motion
   // long in-page jumps are instant: a smooth glide would play every scroll effect on the way in fast-forward
   const far = el => Math.abs(el.getBoundingClientRect().top) > innerHeight * 1.5;
   const instantly = fn => { const was = root.style.scrollBehavior; root.style.scrollBehavior = "auto"; try { fn(); } finally { root.style.scrollBehavior = was; } };
@@ -158,57 +158,165 @@
     const about = $("#aboutText"); if (about && P.about.length) about.innerHTML = P.about.map(p => `<p>${esc(fill(p))}</p>`).join("");
   });
 
-  /* ---------- hero: starfield + typer, both idle unless the hero is on screen, the tab is visible and no modal is open ---------- */
-  const cv = $("#starfield"), ctx = cv?.getContext?.("2d");
-  let stars = [], W = 0, H = 0, DPR = 0, mx = 0, my = 0, starRaf = 0, lastT = 0, heroVisible = true;
-  let warp = 0, warpTarget = 0, lastScrollAt = 0, burstUntil = 0;
-  const STAR_AREA = 3500;   // one star per 3,500 px² of hero
-  const BRIGHT = "rgb(160,245,255)", DIM = "rgb(220,225,255)";
-  const sizeStars = () => {   // true when the canvas changed size; resizes keep the same sky, stretched
+  /* ---------- hero: an editor viewport + typer, both idle unless the hero is on screen, the tab is visible and no modal is open.
+     The viewport: grid points that lean toward the cursor (a slow "ghost" cursor on touch screens or when the mouse rests),
+     and, on wide screens, a small Blueprint-style node graph in the side margins whose wires pulse in order.
+     The graph is decoration about this page, not code from the projects. ---------- */
+  const cv = $("#graph"), ctx = cv?.getContext?.("2d");
+  let W = 0, H = 0, DPR = 0, gfxRaf = 0, lastT = 0, heroVisible = true;
+  let cx = -1e4, cy = -1e4, ptrX = 0, ptrY = 0, ptrAt = -1e9, ring = 0, compileAt = -1e9;   // eased cursor, last real pointer, brush ring
+  const GRID = 32, PULL = 150, GRAPH_MIN_W = 1280;   // grid step (the CSS lines use it too), the cursor's reach, the width that has room for the graph
+  const MONO = "'JetBrains Mono', ui-monospace, monospace";
+  const NODE_W = 160, HEAD = 22, ROW = 18;
+  // [title, header colour, data rows [label, value] (true = a ticked checkbox, as the editor shows a bool), out pins ("" = plain exec), has an exec input]
+  const NODES = {
+    begin: ["Event BeginPlay", "#9c3b3b", [], [""], false],
+    load: ["Load Portfolio", "#2c5d96", [["Player", "You"]], [""], true],
+    branch: ["Branch", "#4a505c", [["Is hiring?", true]], ["True", "False"], true],
+    cv: ["Open CV", "#2c5d96", [["Engine", "Unity | UE5"]], [], true]
+  };
+  let nodes = [], wires = [], layer = null, lctx = null;
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  const textW = (c, s) => (c.measureText?.(s) || {}).width || s.length * 6.5;
+  const bez = (w, u) => {   // a point on a wire's cubic curve
+    const v = 1 - u, a = v * v * v, b = 3 * v * v * u, d = 3 * v * u * u, e = u * u * u;
+    return [a * w[0] + b * w[2] + d * w[4] + e * w[6], a * w[1] + b * w[3] + d * w[5] + e * w[7]];
+  };
+  const wire = (x1, y1, x2, y2) => { const dx = Math.max(50, Math.abs(x2 - x1) * .45); return [x1, y1, x1 + dx, y1, x2 - dx, y2, x2, y2]; };
+  const execPin = (c, x, y, filled) => {
+    c.beginPath(); c.moveTo(x - 4, y - 4); c.lineTo(x + 1, y - 4); c.lineTo(x + 5, y); c.lineTo(x + 1, y + 4); c.lineTo(x - 4, y + 4); c.closePath();
+    if (filled) c.fill(); else c.stroke();
+  };
+  const placeGraph = () => {   // node rectangles and wires for this size; none when the margins are too narrow
+    nodes = []; wires = [];
+    if (W < GRAPH_MIN_W) return;
+    const top = Math.max(110, Math.round(H * .2)), gap = 150, L = 16, R = W - 16 - NODE_W;
+    const at = (id, x, y) => { const n = NODES[id], rows = Math.max(1 + n[2].length, n[3].length); nodes.push({ id, x, y, h: HEAD + rows * ROW + 8, n }); };
+    at("begin", L, top); at("load", L, top + gap); at("branch", R, top); at("cv", R, top + gap);
+    const N = id => nodes.find(n => n.id === id), pinY = (n, r) => n.y + HEAD + 9 + r * ROW;
+    const link = (a, out, b) => { const A = N(a), B = N(b); wires.push(wire(A.x + NODE_W + 6, pinY(A, out), B.x - 6, pinY(B, 0))); };
+    link("begin", 0, "load");
+    const br = N("branch");   // the flow arrives at Branch from off-graph: a short stub that fades in from the left
+    wires.push(wire(br.x - 70, pinY(br, 0) + 26, br.x - 6, pinY(br, 0)));
+    link("branch", 0, "cv");
+  };
+  const drawLayer = () => {   // the still parts (axes, wires, nodes), drawn once per size into an offscreen canvas
+    if (!lctx) return;
+    const c = lctx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+    const ox = Math.round(W * .14 / GRID) * GRID, oy = Math.round(H * .84 / GRID) * GRID;   // the world axes, like an editor viewport: X red, Y green
+    c.globalAlpha = .22; c.fillStyle = "#e5484d"; c.fillRect(0, oy, W, 1);
+    c.globalAlpha = .16; c.fillStyle = "#94d86a"; c.fillRect(ox, 0, 1, H);
+    c.globalAlpha = 1; c.lineWidth = 1.5;
+    wires.forEach((w, i) => {
+      c.strokeStyle = "rgba(46,230,197,.34)";
+      if (i === 1) { const g = c.createLinearGradient?.(w[0], 0, w[6], 0); if (g) { g.addColorStop(0, "rgba(46,230,197,0)"); g.addColorStop(1, "rgba(46,230,197,.34)"); c.strokeStyle = g; } }
+      c.beginPath(); c.moveTo(w[0], w[1]); c.bezierCurveTo(w[2], w[3], w[4], w[5], w[6], w[7]); c.stroke();
+    });
+    for (const { x, y, h, n } of nodes) {
+      const [title, head, rows, outs, hasIn] = n;
+      c.fillStyle = "rgba(0,0,0,.35)"; rr(c, x + 3, y + 4, NODE_W, h, 6); c.fill();
+      c.fillStyle = "rgba(24,26,31,.94)"; rr(c, x, y, NODE_W, h, 6); c.fill();
+      c.save(); rr(c, x, y, NODE_W, h, 6); c.clip?.(); c.fillStyle = head; c.globalAlpha = .9; c.fillRect(x, y, NODE_W, HEAD); c.restore();
+      c.strokeStyle = "rgba(190,200,215,.28)"; c.lineWidth = 1; rr(c, x + .5, y + .5, NODE_W - 1, h - 1, 6); c.stroke();
+      c.font = `600 11px ${MONO}`; c.textBaseline = "middle"; c.fillStyle = "#e9ecf1"; c.fillText(title, x + 10, y + HEAD / 2 + 1);
+      c.fillStyle = "rgba(233,236,241,.85)"; c.strokeStyle = "rgba(233,236,241,.85)";
+      const r0 = y + HEAD + 9;
+      if (hasIn) execPin(c, x + 10, r0, true);
+      outs.forEach((o, i) => {
+        const py = r0 + i * ROW; c.fillStyle = "rgba(233,236,241,.85)"; execPin(c, x + NODE_W - 14, py, i === 0);
+        if (o) { c.font = `400 10px ${MONO}`; c.fillStyle = "#c4cad4"; c.fillText(o, x + NODE_W - 22 - textW(c, o), py); }
+      });
+      rows.forEach(([k, v], i) => {
+        const py = r0 + (i + 1) * ROW;
+        c.strokeStyle = "rgba(46,230,197,.8)"; c.beginPath(); c.arc(x + 10, py, 3.5, 0, Math.PI * 2); c.stroke();
+        c.font = `400 10px ${MONO}`; c.fillStyle = "#929bab"; c.fillText(k, x + 20, py);
+        if (v === true) {   // a ticked checkbox right after the label, clear of the output on the same row
+          const bx = x + 26 + textW(c, k);
+          c.strokeStyle = "rgba(190,200,215,.6)"; rr(c, bx, py - 5, 10, 10, 2); c.stroke();
+          c.strokeStyle = "#e9ecf1"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(bx + 2.5, py); c.lineTo(bx + 4.5, py + 2.5); c.lineTo(bx + 8, py - 2.5); c.stroke(); c.lineWidth = 1;
+          return;
+        }
+        const vw = textW(c, v) + 10, vx = x + NODE_W - 10 - vw;
+        c.fillStyle = "rgba(255,255,255,.07)"; rr(c, vx, py - 7, vw, 14, 3); c.fill();
+        c.fillStyle = "#c4cad4"; c.fillText(v, vx + 5, py + .5);
+      });
+    }
+  };
+  const sizeGfx = () => {   // true when the canvas changed size
     if (!ctx) return false;
-    const dpr = Math.min(devicePixelRatio || 1, coarse ? 1 : 2), w = cv.clientWidth, h = cv.clientHeight;   // phones: 2 px stars look the same at 1x, for a quarter of the pixels
+    const dpr = Math.min(devicePixelRatio || 1, coarse ? 1 : 2), w = cv.clientWidth, h = cv.clientHeight;   // phones: 1x is plenty for 2 px points
     if (w === W && h === H && dpr === DPR) return false;
-    stars.forEach(s => { if (W) s.x *= w / W; if (H) s.y *= h / H; });
     W = w; H = h; DPR = dpr;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(W * H / STAR_AREA);
-    while (stars.length < n) stars.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .9 + .1, t: Math.random() * 6 });
-    stars.length = n;
-    stars.sort((a, b) => a.z - b.z);   // dim stars first, so fillStyle changes once per frame
+    if (!layer) { layer = document.createElement("canvas"); lctx = layer.getContext?.("2d") || null; }
+    layer.width = W * dpr; layer.height = H * dpr;
+    placeGraph(); drawLayer();
     return true;
   };
-  const paint = (t, k) => {   // k = frames elapsed at 60 fps; k = 0 paints a still sky (reduced motion)
+  const paint = (t, k) => {   // k = frames elapsed at 60 fps; k = 0 paints a still viewport (reduced motion, Data Saver)
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
-    if (k) {
-      const now = performance.now(); if (now - lastScrollAt > 90 && now > burstUntil) warpTarget = 0;   // a scroll stretch eases off; the secret's burst lasts 1.2 s
-      warp += (warpTarget - warp) * (1 - Math.pow(.88, k));
+    const now = performance.now(), live = k > 0;
+    if (live) {   // the lens follows the real pointer, or drifts on its own once the mouse has rested for 4 s (and always on touch screens)
+      const idle = now - ptrAt > 4000;
+      const tx = idle ? W * (.5 + .38 * Math.sin(t / 5200)) : ptrX, ty = idle ? H * (.42 + .26 * Math.sin(t / 3700 + 1)) : ptrY;
+      if (cx < -1e3) { cx = tx; cy = ty; }
+      const e = 1 - Math.pow(idle ? .97 : .8, k); cx += (tx - cx) * e; cy += (ty - cy) * e;
+      ring += ((idle ? 0 : 1) - ring) * (1 - Math.pow(.9, k));
     }
-    let cur = "";
-    for (const s of stars) {
-      if (k) {
-        s.y += (s.z * .25 - warp * s.z * 22) * k;
-        if (s.y > H) { s.y = 0; s.x = Math.random() * W; } else if (s.y < 0) { s.y = H; s.x = Math.random() * W; }
+    const cols = Math.ceil(W / GRID), rows = Math.ceil(H / GRID), P2 = PULL * PULL, near = [];
+    ctx.fillStyle = "rgb(190,200,215)";
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+      const x = i * GRID, y = j * GRID, major = i % 5 === 0 && j % 5 === 0;
+      if (live) { const dx = cx - x, dy = cy - y, d2 = dx * dx + dy * dy; if (d2 < P2) { near.push(x, y, dx, dy, d2); continue; } }
+      ctx.globalAlpha = major ? .3 : .16; const s = major ? 2 : 1.5; ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    if (near.length) {   // the points in reach lean in and light up in the selection orange
+      ctx.fillStyle = "rgb(255,138,61)";
+      for (let n = 0; n < near.length; n += 5) {
+        const f = Math.pow(1 - Math.sqrt(near[n + 4]) / PULL, 2), x = near[n] + near[n + 2] * f * .35, y = near[n + 1] + near[n + 3] * f * .35, s = 1.5 + f * 1.8;
+        ctx.globalAlpha = .18 + .7 * f; ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
-      const x = s.x - mx * 24 * s.z, y = s.y - my * 24 * s.z, len = k ? Math.abs(warp) * 34 * s.z : 0;
-      const c = s.z > .8 ? BRIGHT : DIM; if (c !== cur) ctx.fillStyle = cur = c;
-      ctx.globalAlpha = k ? .35 + .65 * Math.abs(Math.sin(t / 900 + s.t)) * s.z : .35 + .45 * s.z;
-      ctx.fillRect(x, warp < 0 ? y - len : y, s.z * 2, s.z * 2 + len);
     }
     ctx.globalAlpha = 1;
+    if (layer && lctx) ctx.drawImage(layer, 0, 0, W, H);   // axes, wires and nodes
+    if (!live) return;
+    if (ring > .02) {   // the brush ring of a real mouse
+      ctx.globalAlpha = .28 * ring; ctx.strokeStyle = "rgb(255,138,61)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, PULL * .55, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    if (!nodes.length) return;
+    for (const nd of nodes) {   // the node under the mouse is selected: an orange outline, like the editor
+      if (ring > .5 && cx >= nd.x && cx <= nd.x + NODE_W && cy >= nd.y && cy <= nd.y + nd.h) {
+        ctx.strokeStyle = "rgb(255,138,61)"; ctx.lineWidth = 2; rr(ctx, nd.x - 1, nd.y - 1, NODE_W + 2, nd.h + 2, 7); ctx.stroke();
+      }
+    }
+    // execution pulses run along the wires one after another, like a debug run; after the secret, all at once
+    const compiling = now - compileAt < 1600, cyc = compiling ? (now - compileAt) / 1600 : (t / 900) % (wires.length + 1);   // one slot per wire, then a pause
+    wires.forEach((w, i) => {
+      const u = compiling ? cyc : cyc - i; if (u < 0 || u > 1) return;
+      const [x, y] = bez(w, u * u * (3 - 2 * u));
+      ctx.fillStyle = "rgba(46,230,197,.22)"; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e9fffb"; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
+    });
   };
   const heroLive = () => !reduce && heroVisible && !isOpen() && !document.hidden;
-  const starsOn = () => !!ctx && !saveData && heroLive();
+  const gfxOn = () => !!ctx && !saveData && heroLive();
   const loop = t => {
-    starRaf = 0;
-    if (!starsOn()) { lastT = 0; return; }
+    gfxRaf = 0;
+    if (!gfxOn()) { lastT = 0; return; }
     const k = lastT ? clamp((t - lastT) / 16.667, 0, 4) : 1; lastT = t;   // motion per unit of time, not per frame (120/144 Hz screens)
     paint(t, k);
-    starRaf = requestAnimationFrame(loop);
+    gfxRaf = requestAnimationFrame(loop);
   };
-  const startStars = () => { if (!starRaf && starsOn()) starRaf = requestAnimationFrame(loop); };
-  sizeStars();
-  addEventListener("pointermove", e => { if (reduce || !W) return; mx = e.clientX / W - .5; my = e.clientY / H - .5; }, { passive: true });
+  const startGfx = () => { if (!gfxRaf && gfxOn()) gfxRaf = requestAnimationFrame(loop); };
+  sizeGfx();
+  document.fonts?.ready?.then(() => { drawLayer(); if (reduce || saveData) paint(0, 0); });   // the node labels use the web font
+  addEventListener("pointermove", e => {   // a mouse or pen only: a finger dragging is scrolling, and the ghost cursor covers touch
+    if (reduce || !ctx || e.pointerType === "touch") return;
+    const r = cv.getBoundingClientRect(); ptrX = e.clientX - r.left; ptrY = e.clientY - r.top; ptrAt = performance.now();
+  }, { passive: true });
+  addEventListener("pointerout", e => { if (!e.relatedTarget) ptrAt = -1e9; }, { passive: true });   // the mouse left the window: the ghost takes over
 
   // the typer runs through the words once and comes to rest on the first; screen readers read PROFILE.typerSpoken instead
   const typer = $("#typer"), heroRole = $(".hero-role"), words = list(P.typer).length ? list(P.typer) : [typer?.textContent || "games"];
@@ -234,7 +342,7 @@
   let typerDelay = 2200;   // first run waits a moment; later resumes are quicker
   const heroFx = () => {
     if (typerOn()) { startTyper(typerDelay); typerDelay = 700; } else stopTyper();
-    startStars();
+    startGfx();
   };
   if (cv && typeof IntersectionObserver !== "undefined") {
     new IntersectionObserver(es => { heroVisible = es[es.length - 1].isIntersecting; heroFx(); }).observe(cv);   // newest entry wins
@@ -831,7 +939,6 @@
       const pace = (Math.round(clamp(.3 - Math.abs(v) * .006, .12, .3) * 50) / 50).toFixed(2);   // faster scrolling, quicker steps (20 ms steps)
       if (pace !== runPace) { runner.style.setProperty("--run", `${pace}s`); runPace = pace; }
     }
-    if (dy) { if (now > burstUntil) warpTarget = clamp(v / 200, -.4, .4); lastScrollAt = now; }   // a gentle stretch, capped well below full warp
 
     // the hero drifts and fades once its last line has been on screen (heroSpare), so a tall zoomed or phone hero is read
     // in full first. It stays in the accessibility tree: faded links only stop taking clicks, and focusing one brings it back
@@ -880,8 +987,8 @@
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   addEventListener("scroll", kick, { passive: true });
   let resizeRaf = 0;
-  addEventListener("resize", () => {   // one throttled resize path for the starfield and the engine
-    if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; if (sizeStars() && (reduce || saveData)) paint(0, 0); layout(); kick(); });
+  addEventListener("resize", () => {   // one throttled resize path for the hero viewport and the engine
+    if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; if (sizeGfx() && (reduce || saveData)) paint(0, 0); layout(); kick(); });
   });
   addEventListener("load", () => { layout(); kick(); });
   // printing (or "Save as PDF"): unpin the gallery for the print layout, and put it back afterwards
@@ -909,13 +1016,13 @@
       if (heroIn) { heroIn.style.transform = ""; heroIn.style.opacity = ""; heroIn.style.pointerEvents = ""; }
       if (runner) { runner.style.transform = ""; runner.style.removeProperty("--run"); runPace = ""; runner.classList.remove("is-running", "is-back"); }
       if (closing) finishClose();
-      burstUntil = 0;
+      compileAt = -1e9; $(".compile-scan")?.remove();
       if (featCard) { featCard.style.transform = ""; featCard.style.opacity = ""; }
       [featImg, ...pImgs].forEach(i => i?.style.removeProperty("--py"));
       bgWords.forEach(w => { w.style.transform = ""; });
       tl?.style.removeProperty("--fill"); tlItems.forEach(li => li.classList.remove("is-lit"));
       if (grid) $$(".card", grid).forEach(c => { c.style.transform = ""; c.classList.remove("is-tilting"); c.getAnimations?.().forEach(a => a.finish()); });
-      mx = my = warp = warpTarget = 0;
+      cx = cy = -1e4; ring = 0;
       stopTyper(); if (typer) typer.textContent = words[0];
       tw = 0; ti = words[0].length; tdel = true;   // a later restart begins from the first word
       paint(0, 0);
@@ -949,7 +1056,7 @@
   });
 
   /* ---------- secrets: a hello in the console, and ↑ ↑ ↓ ↓ ← → ← → B A on the page ---------- */
-  if (haveData) console.info("%c▶ PLAYER 2 HAS ENTERED THE CONSOLE", "font: 600 13px monospace; color: #7dffb3",
+  if (haveData) console.info("%c▶ PLAYER 2 HAS ENTERED THE CONSOLE", "font: 600 13px monospace; color: #94d86a",
     `\nNo framework, no build step: plain HTML, CSS and JavaScript.${P.links.github ? `\nSource for the projects on this page: ${P.links.github}` : ""}\npsst: try ↑ ↑ ↓ ↓ ← → ← → B A on the page.`);
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   const toast = document.createElement("p");   // a polite status message, never focused; empty while hidden
@@ -957,10 +1064,15 @@
   let kPos = 0, toastT = 0;
   const hideToast = () => { clearTimeout(toastT); toast.classList.remove("is-on"); toastT = setTimeout(() => { toast.textContent = ""; }, 300); };
   const notice = (html, ms = 6000) => { clearTimeout(toastT); toast.innerHTML = html; toast.classList.add("is-on"); toastT = setTimeout(hideToast, ms); };   // shown, never focused
-  const secret = () => {   // the warp is motion: under reduced motion (or Data Saver) only the message shows
-    const warpNow = !reduce && starsOn();
-    if (!reduce && !saveData) { burstUntil = performance.now() + 1200; warpTarget = 1; startStars(); }
-    notice(`<b>SECRET FOUND</b> ${warpNow ? "Warp drive engaged." : "Cheat code accepted."} No extra lives here, but every project shown here has its source on GitHub.`);
+  const secret = () => {   // a "compile": one scan line sweeps down the screen and every wire in the hero fires at once. It is motion, so under reduced motion only the message shows
+    if (!reduce) {
+      compileAt = performance.now(); startGfx();
+      $(".compile-scan")?.remove();
+      const scan = document.createElement("div"); scan.className = "compile-scan"; scan.setAttribute("aria-hidden", "true");
+      scan.addEventListener("animationend", () => scan.remove()); document.body.append(scan);
+      setTimeout(() => scan.remove(), 2000);   // in case animationend never comes
+    }
+    notice(`<b>SECRET FOUND</b> ${reduce ? "Cheat code accepted." : "Compiling… Build succeeded: 0 errors, 0 warnings."} No extra lives here, but every project shown here has its source on GitHub.`);
   };
   document.addEventListener("keydown", e => {   // never blocks a key: the arrows still scroll
     if (e.key === "Escape" && toast.classList.contains("is-on")) { hideToast(); return; }

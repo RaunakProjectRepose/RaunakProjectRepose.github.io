@@ -89,6 +89,14 @@ These copies of the data live in `index.html` and don't update themselves:
 - Phones and touch screens skip the per-frame image parallax, the sliding outline words and the bar's blur.
 - No trackers or third-party scripts. The only outside request is Google Fonts, loaded without blocking the first paint.
 
+## Theme: a game-engine editor
+- Colours live at the top of `css/style.css`: graphite panels, **orange** for selection (focus rings, links, the main accent),
+  **teal** for wires, green for "done", gold only for awards. Unity silver and Unreal violet stay the engine colours.
+- The page grid and the hero grid share one step (32 px, stronger lines every 160 px). Project and CV cards show orange
+  selection corners on hover or keyboard focus.
+- The hero's node graph (`NODES` in `js/main.js`) is decoration about this page, not code from the projects. It only draws on
+  screens 1280 px and wider, where it fits in the margins beside the text.
+
 ## Motion and accessibility
 Reduced motion means the visitor's system setting **or** the page's own "Reduce motion" switch in the top bar. The switch is
 remembered on that device (`localStorage`), applied before the first paint by the small script in `<head>`, and hidden when the
@@ -98,7 +106,7 @@ below it must stay in step.
 
 | Effect | Starts | Ends | With reduced motion |
 |---|---|---|---|
-| Starfield | hero on screen (tab visible, no project open) | pauses off-screen | one still sky (also on Data Saver) |
+| Hero viewport: grid points lean toward the mouse (a slow ghost cursor on touch screens or when the mouse rests); on screens 1280 px and wider, pulses run along the node graph's wires | hero on screen (tab visible, no project open) | pauses off-screen | one still frame (also on Data Saver) |
 | Typer | hero on screen | after one pass, on the first word | first word only |
 | Caret, "open to work" pulse, scroll hint | page load | 5 blinks / 2 pulses / 2 cycles | still |
 | Hero fade, featured tilt, quest-log fill (up to the last completed course; a node pings once when first lit) | scrolling | follows the scroll | off |
@@ -114,7 +122,7 @@ below it must stay in step.
 | Pressed buttons, chips and cards | press | while pressed | colour only |
 | Project window | open / close | 0.28 s in, 0.18 s out | instant |
 | "PRESS START" blink, "keep scrolling" nudge | first time fully on screen | 4 blinks / 3 nudges | still |
-| ↑ ↑ ↓ ↓ ← → ← → B A (the console says so) | the keys | a 1.2 s warp in the hero sky + a 6 s message | the message only |
+| ↑ ↑ ↓ ↓ ← → ← → B A (the console says so) | the keys | a 1.2 s "compile" scan line down the screen, every hero wire fires + a 6 s message | the message only |
 | Smooth scrolling | in-page links | jumps farther than 1.5 screens are instant | instant |
 
 Test new effects with reduced motion on (DevTools → Rendering → Emulate `prefers-reduced-motion`, or the page's switch).
@@ -129,7 +137,7 @@ Release checks that don't need a device:
   `color-mix()`, and `-webkit-` twins for `backdrop-filter`, `mask-image` and `user-select`. Keep them when editing those lines.
 
 Keyboard checks before publishing:
-- Tab from the top: skip link, name, Reduce motion, ☰ (narrow windows), menu links, hero buttons. Every stop shows a cyan ring, also over images.
+- Tab from the top: skip link, name, Reduce motion, ☰ (narrow windows), menu links, hero buttons. Every stop shows an orange ring, also over images.
 - Narrow window: ☰ opens the menu, Tab goes into it, Esc closes it and returns to ☰.
 - "Unreal C++ projects" in the hero moves focus to the first Unreal project; a screen reader hears "Showing 3 of 8 …".
 - Enter on a card opens the project with focus on its title; Tab stays inside; Esc closes it and focus returns to the card.
@@ -161,16 +169,17 @@ Then open http://localhost:8000.
 index.html              page layout, <head> metadata, no-JS fallbacks
 404.html                "page not found" page (GitHub Pages serves it for any missing path)
 robots.txt, sitemap.xml for search engines
-favicon.svg, favicon.ico, apple-touch-icon.png
+favicon.svg, favicon.ico, apple-touch-icon.png   (the PNG and ICO come from tools/make-icons.py)
 css/style.css           all styles; the scroll effects and the reduced-motion rules are at the end
 js/data.js              ← all content
-js/main.js              rendering, filters, project window, starfield, scroll effects
+js/main.js              rendering, filters, project window, hero viewport, scroll effects
 assets/covers/          drawn SVG cover art per game (used when a game has no images)
 assets/screenshots/     per-game images; thumb/ holds the generated WebP copies
 assets/art/             Blender renders (<name>-card.jpg + .webp for the gallery, <name>.jpg full size)
 assets/og/              the share-card image
 assets/resume/          the two CVs (Unity C# and Unreal C++)
 tools/make-thumbs.py    makes the WebP copies
+tools/make-icons.py     draws favicon.ico and apple-touch-icon.png (Pillow)
 tools/blender-art/      the Blender scripts behind the renders
 tools/unity/            the screenshot capture script for Unity projects
 tools/CAPTURE_PLAN.md   step-by-step plan for in-engine captures
