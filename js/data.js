@@ -374,7 +374,13 @@ const ART = [
   { title: "Late-Night Dev Desk", note: "Blender · Cycles lighting & set dressing", image: "assets/art/desk-card.jpg",  full: "assets/art/desk.jpg",
     alt: "A desk at night: a laptop showing this site’s Battle Blaster render (the orange tank on its grid floor), a desk lamp, an open notebook and pencil, a crumpled paper ball and a mug, with blurred city lights through the window" },
   { title: "Low-Poly Valley",   note: "Blender · Low-poly modeling & lighting", image: "assets/art/lowpoly-card.jpg", full: "assets/art/lowpoly.jpg",
-    alt: "A low-poly mountain lake: a snowy peak above pine and autumn trees, a log cabin with a lit window and a smoking chimney, a small jetty, and rocks and flowers on the grass in front" }
+    alt: "A low-poly mountain lake: a snowy peak above pine and autumn trees, a log cabin with a lit window and a smoking chimney, a small jetty, and rocks and flowers on the grass in front" },
+  { title: "Sunlit Ruins",      note: "Blender · Volumetric light & environment", image: "assets/art/ruins-card.jpg",  full: "assets/art/ruins.jpg",
+    alt: "A ruined stone hall of fluted columns: sunlight slants through the broken roof in dusty beams, and a long still pool reflects the bright arched doorway at the far end" },
+  { title: "Scout Drone",       note: "Blender · Hard-surface modeling",          image: "assets/art/drone-card.jpg",  full: "assets/art/drone.jpg",
+    alt: "A white quadcopter drone hovering in a dark studio: an orange top hatch marked SX-07, dark arms, four guarded rotors, a camera with a teal lens ring under its nose, and its soft shadow on the floor below" },
+  { title: "Toadstool Cottage", note: "Blender · Geometry Nodes scattering & night lighting", image: "assets/art/cottage-card.jpg", full: "assets/art/cottage.jpg",
+    alt: "A red-and-white toadstool turned into a cottage at dusk, with a round-topped wooden door, a glowing round window, a lantern on a post and a smoking chimney, among grass, flowers, stepping stones and fireflies under a full moon" }
 ];
 
 /* Achievements. icon: trophy | medal | pad | bolt | flag | tool.

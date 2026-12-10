@@ -10,7 +10,7 @@ Every scene is made from code: no downloaded models, textures or HDRIs.
 | `golem.py` | Stone Golem | 1440 × 1800 |
 | `desk.py` | Late-Night Dev Desk (its laptop screen uses `assets/screenshots/battle-blaster/2.jpg`) | 1440 × 1800 |
 | `drone.py` | Scout Drone: a hard-surface study. The hull is lofted from five chamfered sections, with boolean side intakes, angle-limited bevels and weighted normals; the coloured rim lights are light-linked to the drone so they don't wash the floor | 1440 × 1800 |
-| `ruins.py` | Sunlit Ruins: sun through a broken roof and wall slits into a homogeneous scattering volume; rafters split the light into separate beams | 1440 × 1800 |
+| `ruins.py` | Sunlit Ruins: sun through a broken roof and wall slits into a homogeneous scattering volume; rafters split the light into separate beams; a bounce light, light-linked to skip the dust, lifts the dark foreground | 1440 × 1800 |
 | `cottage.py` | Toadstool Cottage: grass, flowers, small mushrooms and pebbles scattered by Geometry Nodes (Poisson distribution, density read from a mesh attribute that keeps the path and doorstep clear) | 1440 × 1800 |
 | `obstacle.py` | Obstacle Assault key art: a sky course styled after typical builds of the course project, platforms moving like the project's MovingPlatform code | 1920 × 1080 |
 | `shooter.py` | Shooter Sam key art: a sci-fi station corridor styled after typical builds of the course project | 1920 × 1080 |

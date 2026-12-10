@@ -94,8 +94,8 @@ for k in range(46):
     side = k % 4; t = R.uniform(0.04, 0.96)
     x = x0 + (x1 - x0) * t if side < 2 else (x0 if side == 2 else x1)
     y = (y0 if side == 0 else y1) if side < 2 else y0 + (y1 - y0) * t
-    s = R.uniform(0.25, 0.7)
-    ob = box('RoofChunk', (s * R.uniform(0.8, 1.6), s, R.uniform(0.3, 0.7)), loc=(x + R.uniform(-0.15, 0.15), y + R.uniform(-0.15, 0.15), ZR + R.uniform(-0.05, 0.25)),
+    s = R.uniform(0.15, 0.42)
+    ob = box('RoofChunk', (s * R.uniform(0.8, 1.6), s, R.uniform(0.25, 0.5)), loc=(x + R.uniform(-0.12, 0.12), y + R.uniform(-0.12, 0.12), ZR + R.uniform(0.08, 0.3)),
              mat=STONE, rot=(R.uniform(-12, 12), R.uniform(-12, 12), R.uniform(0, 90)))
 # surviving rafters over the hole: the gaps between them split the sun into separate shafts (one rafter has dropped at one end)
 # (they run along the hall, so each sheet of light slants across the view instead of facing the camera)
@@ -215,11 +215,19 @@ bm_obj('Grass', bm, GRASS)
 # ================================================================ outside the arch: sunny ground and trees
 box('Outside', (60, 40, 0.2), loc=(0, Y1 + 20.7, 0.5), mat=simple_mat('Meadow', lin((0.30, 0.40, 0.14)), 0.9))
 TREE = leaf_mat('Tree', (0.10, 0.20, 0.05), (0.22, 0.32, 0.08))
-for i in range(14):
-    x, y = R.uniform(-14, 14), R.uniform(Y1 + 6, Y1 + 34)
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=R.uniform(1.6, 3.2))
-    t = bm_obj('TreeCrown', bm, TREE, smooth=True); t.location = (x, y, R.uniform(3.0, 5.0)); t.scale = (1, 1, R.uniform(1.1, 1.6))
-    jitter_verts(t, 0.5, i, 0.8)
+BARK = simple_mat('Bark', lin((0.22, 0.17, 0.12)), 0.9)
+for x, y, r_, sz in ((-14, Y1 + 70, 22, 0.35), (16, Y1 + 80, 26, 0.3), (2, Y1 + 95, 30, 0.22)):   # distant hills
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r_)
+    hl = bm_obj('Hill', bm, simple_mat('HillGrass', lin((0.42, 0.52, 0.36)), 0.95), smooth=True); hl.location = (x, y, -r_ * (1 - sz) + 0.6); hl.scale = (1.3, 1, 1)
+for i in range(16):   # each tree: a trunk and a cluster of lumpy leaf masses
+    y = R.uniform(Y1 + 5, Y1 + 34); h = R.uniform(3.5, 6.0)
+    x = R.choice((-1, 1)) * R.uniform(0.07 * (y + 2.4) + 0.6, 14)          # keep the middle of the arch view open
+    cyl('Trunk', 0.22, h, loc=(x, y, 0.6 + h / 2), seg=10, mat=BARK, r2=0.14)
+    bm = bmesh.new()
+    for k in range(R.randint(5, 8)):
+        rr = R.uniform(1.0, 1.9); c = Vector((x + R.gauss(0, 1.0), y + R.gauss(0, 1.0), 0.6 + h + R.uniform(-0.6, 1.6)))
+        bmesh.ops.translate(bm, vec=c, verts=bmesh.ops.create_icosphere(bm, subdivisions=3, radius=rr)['verts'])
+    t = bm_obj('TreeCrown', bm, TREE, smooth=True); jitter_verts(t, 0.35, i, 1.4)
 
 # ================================================================ dust: the air in the hall, plus motes caught in the shafts
 m, nb, out = new_mat('Dust')
@@ -245,7 +253,13 @@ rp.color_ramp.elements[0].position = 0.0; rp.color_ramp.elements[0].color = (*li
 rp.color_ramp.elements[1].position = 0.5; rp.color_ramp.elements[1].color = (*lin((0.42, 0.6, 0.92)), 1)
 bg = nt.nodes.new('ShaderNodeBackground'); bg.inputs[1].default_value = 2.2
 nt.links.new(rp.outputs[0], bg.inputs[0]); nt.links.new(bg.outputs[0], wout.inputs[0])
+# soft warm bounce from behind the camera (the sunlit floor further in would light the near end in reality)
+fill = light('AREA', (0.0, Y0 + 0.4, 2.4), 120.0, (1.0, 0.82, 0.62), target=(0.0, 3.0, 0.2), size=5.0, name='Bounce'); fill.data.shape = 'RECTANGLE'; fill.data.size_y = 2.0
+fill.visible_camera = False
+NO_DUST = bpy.data.collections.new('BounceSkipsDust'); NO_DUST.objects.link(dom)   # light linking: everything but the dust receives it
+fill.light_linking.receiver_collection = NO_DUST
+NO_DUST.collection_objects[0].light_linking.link_state = 'EXCLUDE'
 sun = light('SUN', tuple(SUN_FROM), 14.0, (1.0, 0.86, 0.66), target=tuple(SUN_TO), angle=1.2, name='Sun')
 
 camera((0.3, -2.4, 1.25), (-0.2, 18.0, 3.6), lens=22)
-render('ruins', dict(bloom=(0.82, 0.5), exposure=1.6, vignette=0.2, grade={'sat': 1.05, 'punch': 0.45}))
+render('ruins', dict(bloom=(0.82, 0.5), exposure=1.4, vignette=0.2, grade={'sat': 1.05, 'punch': 0.45}))
