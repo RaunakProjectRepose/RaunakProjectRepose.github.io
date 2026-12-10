@@ -30,7 +30,7 @@ The comment above `GAMES` in `js/data.js` is the reference; in short:
 | `version` | Exact engine version (`ProjectSettings/ProjectVersion.txt`, or the `.uproject` `EngineAssociation`). The card's engine tag ("UNITY 6 · C#", "UE 5.6 · C++") is built from it. |
 | `features`, `tech`, `deepDive`, `scope`, `devlog` | What you built, shown on the card and in the project window. |
 | `code`, `codeNote` | `[label, path]` key files, linked on the repo's `main` branch: check they exist (`git ls-tree -r --name-only origin/main`). |
-| `screenshots`, `thumb`, `mediaKind`, `shotsNote` | Images (`{ src, alt }`), and how they were made: see below. |
+| `screenshots`, `thumb`, `mediaKind` | Images (`{ src, alt }`), and how they were made: see below. |
 | `play`, `playKind`, `video` | Play link (`playKind: "download"` for a Windows build), and a YouTube link or `.mp4`/`.webm` path. |
 | `accent`, `cover` | The project window's colour (cards use the engine colours: Unity silver, Unreal violet), and the drawn SVG used when there are no images. |
 | `focus` | Featured game only, optional: the part of its card image the wide banner keeps, as a CSS `object-position` (e.g. `"50% 75%"`). |
@@ -41,19 +41,20 @@ The browser's Back button closes an open project, and its "Copy link" button cop
 Ids match in any letter case; an old or mistyped `#game/<id>` lands on the projects with a short "not found" note.
 
 ## Add screenshots and video to a game
-Several games currently show Blender renders or key art, and their alt text and the one-line note in their project window say so. Keep it that way: every image must say truthfully how it was made (the card images carry no on-screen label).
+Several games currently show Blender renders or key art, and their alt text says so. Keep it that way: every image must say truthfully how it was made (the images carry no on-screen label).
+The page shows one image per game: the first screenshot, at the top of its project window and on its card (unless `thumb` names another one).
 
 1. Capture 3–5 shots at 1920×1080 (Unity: maximise the Game view or use the Recorder package, or `tools/unity/PortfolioCapture.cs`;
    Unreal: `HighResShot 1920x1080` in the console). `tools/CAPTURE_PLAN.md` has a step-by-step plan.
 2. Save them as JPG (quality ~85, under ~400 KB) in `assets/screenshots/<folder>/` with **new** names, e.g. `capture-1.jpg`, `capture-2.jpg`.
-   Never overwrite the existing renders (`1.jpg`, `keyart.jpg`, `world.jpg` …): their notes and alt text describe how *they* were made.
+   Never overwrite the existing renders (`1.jpg`, `keyart.jpg`, `world.jpg` …): their alt text describes how *they* were made.
 3. In `js/data.js`, add the paths to the game's `screenshots` and say what they are. Either mark each new one:
    ```js
    screenshots: [{ src: "assets/screenshots/royalrun/capture-1.jpg", alt: "The King running down a lane towards a row of coins", kind: "In-game capture" }, …],
    ```
-   or, if every image is now an in-game capture, set `mediaKind: "In-game capture"` and rewrite `shotsNote` to match.
-   `alt` says only what the picture shows (look at it while you write it); the page adds the title, the image number and the kind,
-   e.g. "Royal Run image 1: The King running … (In-game capture)".
+   or, if every image is now an in-game capture, set `mediaKind: "In-game capture"`.
+   `alt` says only what the picture shows (look at it while you write it); the page adds the title and the kind,
+   e.g. "Royal Run: The King running … (In-game capture)".
    The first screenshot is the card image unless `thumb` names another one.
 4. Run `python3 tools/make-thumbs.py` (needs Pillow) to make the small WebP copies the page actually loads
    (`thumb/<name>-640/720/960/1280.webp`, plus `-1920.webp` from sources at least 1920 px wide; the widths must match `THUMB_W` and `BIG_W`

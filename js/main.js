@@ -84,8 +84,8 @@
   // `sizes` follow the CSS layout: one card column up to 760 px, two up to 1083 px, three at the 1200 px max width;
   // the featured banner spans the content width (the page minus its gutters, at most 1120 px).
   const SIZES = { card: "(max-width: 760px) 100vw, (max-width: 1083px) 50vw, 380px", feat: "(max-width: 1200px) 92vw, 1120px",
-                  // the modal is full-width up to 520 px and has 20 px padding above that; its image grid is one column up to ~400 px
-                  hero: "(max-width: 520px) 100vw, (max-width: 1000px) calc(100vw - 40px), 960px", shot: "(max-width: 400px) calc(100vw - 40px), (max-width: 600px) 50vw, 240px",
+                  // the modal is full-width up to 520 px and has 20 px padding above that
+                  hero: "(max-width: 520px) 100vw, (max-width: 1000px) calc(100vw - 40px), 960px",
                   art: "(max-width: 759px) 72vw, 560px" };   // the phone strip's 72vw cards; pinned cards are at most 560 px wide
   const smallOf = (src, big) => (/^assets\/screenshots\/.+\.(jpe?g|png)$/i.test(src) ? (big ? [...THUMB_W, BIG_W] : THUMB_W).map(w => [src.replace(/([^/]+)\.\w+$/, `thumb/$1-${w}.webp`), w])
     : /^assets\/art\/.+-card\.jpe?g$/i.test(src) ? [[src.replace(/\.\w+$/, "-540.webp"), 540], [src.replace(/\.\w+$/, ".webp"), 900]] : null);
@@ -100,7 +100,7 @@
     const i = e.target; if (!i || i.tagName !== "IMG") return;
     const next = i.dataset.full || i.dataset.fallback;
     if (!next) {   // nothing left to try (a 3D-art card, a project image, a missing cover): a plain panel instead of a broken-image icon
-      const box = i.closest(".art a, .shots a, .modal-hero, .card-media, .featured-media");
+      const box = i.closest(".art a, .modal-hero, .card-media, .featured-media");
       if (box && !box.classList.contains("img-failed")) {
         box.classList.add("img-failed");
         box.insertAdjacentHTML("beforeend", `<span class="img-missing" aria-hidden="true">Image did not load</span>`);
@@ -116,7 +116,7 @@
   const shotOf = (g, s) => (typeof s === "string" ? { src: s, alt: "", kind: g.mediaKind || "" } : { src: s?.src || "", alt: s?.alt || "", kind: s?.kind ?? g.mediaKind ?? "" });
   const cardShot = g => (g.thumb ? shotOf(g, g.thumb) : g.screenshots.length ? shotOf(g, g.screenshots[0]) : { src: g.cover || "", alt: "", kind: "" });
   // what the image shows, then how it was made: "Royal Run image 2: High view along the track … (Blender render · not in-game)"
-  const altFor = (g, s, n) => `${g.title}${n ? ` image ${n}` : ""}${s.alt ? `: ${s.alt}` : ""}${s.kind ? ` (${s.kind})` : ""}`;
+  const altFor = (g, s) => `${g.title}${s.alt ? `: ${s.alt}` : ""}${s.kind ? ` (${s.kind})` : ""}`;
 
   /* ---------- page hooks ---------- */
   const modal = $("#modal"), mbody = $("#modalBody"), grid = $("#gameGrid"), featCard = $("#featuredCard");
@@ -502,10 +502,10 @@
   /* ---------- modal: its own history entry, so Back closes it ---------- */
   const builtHeading = g => (g.course ? "What I implemented (course-guided)" : g.original ? "Systems I built" : "What I built");
   const modalHTML = g => {
-    const shots = g.screenshots.map(s => shotOf(g, s)).filter(s => s.src), hero = shots[0] || cardShot(g), prov = providerOf(g);
+    const hero = g.screenshots.map(s => shotOf(g, s)).find(s => s.src) || cardShot(g), prov = providerOf(g);
     const video = g.video ? embed(g.video, g.title) : "";
     return `
-      <div class="modal-hero">${video || (hero.src ? imgTag(hero.src, hero === shots[0] ? "" : altFor(g, hero), { sizes: SIZES.hero, lazy: false, fallback: g.cover, extra: ' fetchpriority="high"' }) : "")}</div>
+      <div class="modal-hero">${video || (hero.src ? imgTag(hero.src, altFor(g, hero), { sizes: SIZES.hero, lazy: false, fallback: g.cover, extra: ' fetchpriority="high"' }) : "")}</div>
       <div class="modal-content">
         <div class="modal-head">
           <h2 id="modalTitle" tabindex="-1">${esc(g.title)}</h2>
@@ -541,12 +541,6 @@
             <div class="deep-item"><h4>${esc(d.title)}</h4><p>${esc(d.text)}</p>${d.file && g.repo ? `<a href="${url(blob(g, d.file))}" ${ext}>${esc(String(d.file).split("/").pop())} ${arrow("↗")}</a>` : ""}</div>`).join("")}
           </div>
         </div>` : ""}
-        <div>
-          <h3>Images</h3>
-          ${g.shotsNote && shots.length ? `<p class="shots-note">${esc(g.shotsNote)}</p>` : ""}
-          ${shots.length ? `<div class="shots">${shots.map((s, i) => `<a href="${url(s.src)}" ${ext}>${imgTag(s.src, altFor(g, s, i + 1), { sizes: SIZES.shot })}${vh(NEW_TAB)}</a>`).join("")}</div>`
-            : `<p class="shots-empty">No images yet: the source and key files are linked above.</p>`}
-        </div>
       </div>`;
   };
   let openId = null, lastFocus = null, pushed = false, backPending = false;
