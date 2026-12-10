@@ -42,7 +42,7 @@ Ids match in any letter case; an old or mistyped `#game/<id>` lands on the proje
 
 ## Add screenshots and video to a game
 Several games currently show Blender renders or key art, and their alt text says so. Keep it that way: every image must say truthfully how it was made (the images carry no on-screen label).
-The page shows one image per game: the first screenshot, at the top of its project window and on its card (unless `thumb` names another one).
+Each project window shows its images as a row of pictures with no heading or caption; the first one is also its top picture and its card image (unless `thumb` names another one).
 
 1. Capture 3–5 shots at 1920×1080 (Unity: maximise the Game view or use the Recorder package, or `tools/unity/PortfolioCapture.cs`;
    Unreal: `HighResShot 1920x1080` in the console). `tools/CAPTURE_PLAN.md` has a step-by-step plan.
@@ -53,8 +53,8 @@ The page shows one image per game: the first screenshot, at the top of its proje
    screenshots: [{ src: "assets/screenshots/royalrun/capture-1.jpg", alt: "The King running down a lane towards a row of coins", kind: "In-game capture" }, …],
    ```
    or, if every image is now an in-game capture, set `mediaKind: "In-game capture"`.
-   `alt` says only what the picture shows (look at it while you write it); the page adds the title and the kind,
-   e.g. "Royal Run: The King running … (In-game capture)".
+   `alt` says only what the picture shows (look at it while you write it); the page adds the title, the image number and the kind,
+   e.g. "Royal Run image 1: The King running … (In-game capture)".
    The first screenshot is the card image unless `thumb` names another one.
 4. Run `python3 tools/make-thumbs.py` (needs Pillow) to make the small WebP copies the page actually loads
    (`thumb/<name>-640/720/960/1280.webp`, plus `-1920.webp` from sources at least 1920 px wide; the widths must match `THUMB_W` and `BIG_W`

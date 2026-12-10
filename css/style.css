@@ -272,7 +272,9 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.02em; line-height: 1.1
 .art figcaption .art-no { display: inline-block; font-family: var(--mono); font-size: var(--fs-label); color: var(--orange); margin-bottom: 2px; }
 /* a picture that could not load at all (js/main.js): a plain panel instead of a broken-image icon; the alt text still names it */
 .img-failed img { opacity: 0; }
+.shots a.img-failed { position: relative; display: block; }
 .img-missing { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; text-align: center; font-family: var(--mono); font-size: var(--fs-label); color: var(--muted); background: var(--bg-2); border-radius: inherit; pointer-events: none; }
+.shots .img-missing { border: 1px dashed var(--line); border-radius: var(--r-sm); }
 .art .placeholder-note { position: absolute; top: 12px; right: 12px; font-family: var(--mono); font-size: var(--fs-label); color: var(--muted); border: 1px dashed var(--line); padding: 3px 8px; border-radius: var(--r-xs); background: rgba(0,0,0,.4); }
 
 /* ---------- SKILLS ---------- */
@@ -371,6 +373,9 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.02em; line-height: 1.1
 .modal-head .modal-badges { order: -1; margin-bottom: 12px; }   /* the title comes first in the markup, the badges first on screen */
 .modal-cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
 .modal h3 { font-family: var(--mono); font-size: var(--fs-meta); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: var(--track-caps); margin-bottom: 12px; }
+/* the project's pictures: a row of thumbnails with no heading or caption, each opening the full image */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.shots img { border-radius: var(--r-sm); aspect-ratio: 16/9; object-fit: cover; border: 1px solid var(--line); }
 .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .copy-status { margin-top: 10px; font-family: var(--mono); font-size: var(--fs-meta); color: var(--text-2); overflow-wrap: anywhere; }
 .copy-status:empty { display: none; }
