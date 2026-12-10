@@ -573,11 +573,13 @@
       behind().forEach(el => { el.setAttribute("inert", ""); if (NO_INERT) el.setAttribute("aria-hidden", "true"); });
     }
     openId = id;
-    document.title = P.name ? `${g.title} — ${P.name}` : g.title;
     // focus the title, not ✕: the dialog is read from the top, and Space scrolls it instead of closing it
     ($("#modalTitle", modal) || $(".modal-close", modal))?.focus();
     if (!push) pushed = false;
     else if (location.hash !== `#game/${id}`) { history.pushState({ modal: id }, "", `${here()}#game/${id}`); pushed = true; }
+    // retitle only after the project's history entry exists: Chromium keeps a tab title per history entry, so a title set
+    // before pushState sticks to the page's own entry and comes back as the tab title after closing (✕ goes back to it)
+    document.title = P.name ? `${g.title} — ${P.name}` : g.title;
     heroFx();
     return true;
   };
